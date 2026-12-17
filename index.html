@@ -19,7 +19,6 @@
       <!-- Gameplay HUD -->
       <div id="hud" class="hud hidden">
         <div class="hud-top">
-          <!-- Left wooden plank bar: Bee medal + Score + Best -->
           <div class="wood-bar hud-left-bar">
             <img src="./assets/ui/bee_medal.png" alt="" class="hud-bee-medal" />
             <div class="hud-stat-group">
@@ -39,7 +38,6 @@
             </div>
           </div>
 
-          <!-- Center wooden plank bar: Run Timer -->
           <div class="wood-bar hud-timer-bar">
             <img src="./assets/ui/timer_clock.png" alt="" class="hud-icon-sm" />
             <div class="hud-stat-text">
@@ -48,7 +46,6 @@
             </div>
           </div>
 
-          <!-- Center/Right wooden plank bar: Lightning + Segmented Chaos Meter -->
           <div id="hud-combo-box" class="wood-bar combo-bar-card">
             <img src="./assets/ui/lightning.png" alt="" class="hud-icon-sm" />
             <div class="combo-meter-wrap">
@@ -63,16 +60,14 @@
             </div>
           </div>
 
-          <!-- Parchment Icon Pause Button -->
           <button id="btn-pause" class="parchment-icon-btn" type="button" title="Pause (Esc)" aria-label="Pause Game">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
-              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+              <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
             </svg>
           </button>
         </div>
 
-        <!-- Bottom wooden plank: Honeycomb Dash Orbs -->
         <div class="hud-bottom">
           <div id="dash-panel" class="wood-bar dash-panel">
             <img src="./assets/ui/flower_icon.png" alt="" class="hud-icon-sm" />
@@ -92,7 +87,6 @@
           </div>
         </div>
 
-        <!-- Touch controls for mobile / tablet browsers -->
         <div id="touch-controls" class="touch-controls hidden">
           <div id="touch-joystick" class="touch-joystick">
             <div id="touch-knob" class="touch-knob"></div>
@@ -104,8 +98,8 @@
         </div>
       </div>
 
-      <!-- Main Menu Overlay (No Logo, No Arrows on Buttons) -->
-      <div id="menu-screen" class="overlay-screen">
+      <!-- Main Menu Overlay (Pixel-Art Style, No Logo, No Button Arrows) -->
+      <div id="menu-screen" class="overlay-screen menu-backdrop">
         <div class="wood-frame menu-frame">
           <div class="parchment-panel menu-panel">
             <div class="ribbon-banner">
@@ -117,39 +111,51 @@
               <p class="game-subtitle">Sting shoppers, spill chai, dodge Dadaji's newspaper &amp; outfly the catchers!</p>
             </div>
 
-            <div class="honey-wood-plaque">
-              <div class="plaque-left">
-                <img src="./assets/ui/honey_pot.png" alt="" class="plaque-icon" />
-                <span>BEST SCORE</span>
+            <div class="menu-records-wrap">
+              <div class="honey-wood-plaque">
+                <div class="plaque-left">
+                  <img src="./assets/ui/honey_pot.png" alt="" class="plaque-icon" />
+                  <span>BEST SCORE</span>
+                </div>
+                <strong id="menu-best-score">0</strong>
               </div>
-              <strong id="menu-best-score">0</strong>
+              <div class="menu-mini-stats">
+                <div class="mini-stat-chip">
+                  <img src="./assets/ui/lightning.png" alt="" class="mini-ui-icon" />
+                  <span>TOP CHAOS</span>
+                  <strong id="menu-best-combo">1x</strong>
+                </div>
+                <div class="mini-stat-chip">
+                  <img src="./assets/ui/star.png" alt="" class="mini-ui-icon" />
+                  <span>RUNS</span>
+                  <strong id="menu-total-runs">0</strong>
+                </div>
+              </div>
             </div>
 
-            <button id="btn-play" class="honey-btn" type="button">PLAY BAZAAR</button>
+            <button id="btn-play" class="honey-btn play-hero-btn" type="button">PLAY BAZAAR</button>
 
             <div class="instructions-grid">
               <div class="instruction-item">
                 <div class="keycap-group">
-                  <span class="keycap">W A S D</span>
-                  <span class="keycap-or">or</span>
-                  <span class="keycap">Arrows</span>
+                  <span class="keycap">WASD / ARROWS</span>
                 </div>
-                <span>Fly through the bazaar</span>
+                <span>Fly across the village haat</span>
               </div>
               <div class="instruction-item">
-                <span class="keycap">Space</span>
-                <span>Sting shoppers &amp; trigger panic chains</span>
+                <span class="keycap">SPACE</span>
+                <span>Sting &amp; spark panic waves</span>
               </div>
               <div class="instruction-item">
-                <span class="keycap">Shift</span>
+                <span class="keycap">SHIFT</span>
                 <span>Sting Dash through crowds</span>
               </div>
               <div class="instruction-item">
                 <div class="keycap-group">
                   <img src="./assets/ui/flower_icon.png" alt="" class="mini-ui-icon" />
-                  <span class="keycap">Nectar &amp; Chai</span>
+                  <span class="keycap">KYARI &amp; CHAI</span>
                 </div>
-                <span>Flowers refill 3 dashes &bull; Hit Chai Tapri!</span>
+                <span>Garden beds refill 3 dashes &bull; Hit Chai Tapri!</span>
               </div>
             </div>
 
@@ -174,7 +180,7 @@
         </div>
       </div>
 
-      <!-- Pause Overlay (No Arrows on Buttons) -->
+      <!-- Pause Overlay -->
       <div id="pause-screen" class="overlay-screen hidden">
         <div class="wood-frame modal-frame">
           <div class="parchment-panel modal-panel">
@@ -209,7 +215,7 @@
         </div>
       </div>
 
-      <!-- Game Over Overlay (No Arrows on Buttons) -->
+      <!-- Game Over Overlay -->
       <div id="gameover-screen" class="overlay-screen hidden">
         <div class="wood-frame modal-frame">
           <div class="parchment-panel modal-panel gameover-panel">

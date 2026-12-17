@@ -38,9 +38,9 @@ export class UIManager {
     );
   }
 
-  updateBestScore(bestScore) {
+  updateBestScore(bestScore, highestCombo = 1, totalRuns = 0) {
     this.hud.updateBestScore(bestScore);
-    this.screens.updateBestScore(bestScore);
+    this.screens.updateBestScore(bestScore, highestCombo, totalRuns);
   }
 
   updateScore(score, combo, comboRatio) {

@@ -10,6 +10,8 @@ export class Screens {
     this.gameOverScreen = document.getElementById('gameover-screen');
 
     this.menuBestScore = document.getElementById('menu-best-score');
+    this.menuBestCombo = document.getElementById('menu-best-combo');
+    this.menuTotalRuns = document.getElementById('menu-total-runs');
     this.goFinalScore = document.getElementById('go-final-score');
     this.goBestScore = document.getElementById('go-best-score');
     this.newBestBadge = document.getElementById('new-best-badge');
@@ -37,8 +39,10 @@ export class Screens {
     this.gameOverScreen.classList.toggle('hidden', state !== GAME_STATES.GAME_OVER);
   }
 
-  updateBestScore(bestScore) {
+  updateBestScore(bestScore, highestCombo = 1, totalRuns = 0) {
     this.menuBestScore.textContent = bestScore.toLocaleString();
+    if (this.menuBestCombo) this.menuBestCombo.textContent = `${highestCombo}x`;
+    if (this.menuTotalRuns) this.menuTotalRuns.textContent = String(totalRuns);
   }
 
   showGameOver({ score, bestScore, isNewBest, maxCombo, stats }) {

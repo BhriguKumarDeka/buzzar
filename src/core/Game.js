@@ -63,6 +63,7 @@ export class Game {
     this.hitStopTimer = 0;
     this.dashTrailAccum = 0;
     this.lastTimerShown = -1;
+    this.menuPanTime = 0;
 
     this.loop = new GameLoop(
       (dt) => this.update(dt),
@@ -80,9 +81,30 @@ export class Game {
     await this.assets.load('./assets/manifest.json');
     this.resetWorldForDemo();
     this.ui.syncSettings(this.audio.getSettings());
-    this.ui.updateBestScore(this.storage.getBestScore());
+    this.syncBestRecords();
     this.ui.showScreen(GAME_STATES.MENU);
+    this.bindMenuKeyboardShortcut();
     this.loop.start();
+  }
+
+  syncBestRecords() {
+    this.ui.updateBestScore(
+      this.storage.getBestScore(),
+      this.storage.data.highestCombo || 1,
+      this.storage.data.totalRuns || 0
+    );
+  }
+
+  bindMenuKeyboardShortcut() {
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Enter') return;
+      if (this.state === GAME_STATES.MENU || this.state === GAME_STATES.GAME_OVER) {
+        e.preventDefault();
+        this.audio.unlock();
+        this.audio.playUiClick();
+        this.startNewRun();
+      }
+    });
   }
 
   resetWorldForDemo() {
@@ -201,7 +223,7 @@ export class Game {
     this.state = GAME_STATES.PLAYING;
     this.audio.startMusic();
     this.ui.showScreen(GAME_STATES.PLAYING);
-    this.ui.updateBestScore(this.storage.getBestScore());
+    this.syncBestRecords();
     this.ui.updateDashCharges(this.player.dashCharges, false);
     this.ui.updateTimer(0);
   }
@@ -227,7 +249,7 @@ export class Game {
     this.audio.setBuzzLevel(0, false);
     this.audio.stopMusic();
     this.resetWorldForDemo();
-    this.ui.updateBestScore(this.storage.getBestScore());
+    this.syncBestRecords();
     this.ui.showScreen(GAME_STATES.MENU);
   }
 
@@ -261,7 +283,7 @@ export class Game {
     const finalScore = this.scoring.score;
     const isNewBest = this.storage.updateRunRecord(finalScore, this.scoring.maxCombo);
     const bestScore = this.storage.getBestScore();
-    this.ui.updateBestScore(bestScore);
+    this.syncBestRecords();
     this.ui.showGameOver({
       score: finalScore,
       bestScore,
@@ -286,9 +308,13 @@ export class Game {
     }
 
     if (this.state === GAME_STATES.MENU) {
+      this.menuPanTime += dt;
       this.market.update(dt);
       this.shopperSystem.update(dt, { x: -9999, y: -9999 }, this.market, this.collision);
       this.effects.update(dt);
+      const panX = MARKET_LAYOUT.width / 2 + Math.cos(this.menuPanTime * 0.22) * 260;
+      const panY = MARKET_LAYOUT.height / 2 + Math.sin(this.menuPanTime * 0.17) * 140;
+      this.camera.update(dt, panX, panY);
       return;
     }
 
