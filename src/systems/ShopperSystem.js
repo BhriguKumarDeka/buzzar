@@ -50,11 +50,11 @@ export class ShopperSystem {
     }
   }
 
-  render(ctx, camera, assets) {
+  render(ctx, camera, assets, animator) {
     for (let i = 0; i < this.shoppers.length; i++) {
       const s = this.shoppers[i];
       if (camera.isVisible(s.x, s.y, 90)) {
-        s.render(ctx, assets);
+        s.render(ctx, assets, animator);
       }
     }
   }

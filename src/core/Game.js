@@ -1,4 +1,4 @@
-import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
+import { EVENTS } from '../config/GameConfig.js';
 import { EventBus } from '../core/EventBus.js';
 import { GAME_STATES } from '../core/GameState.js';
 import { GameLoop } from '../core/GameLoop.js';
@@ -19,6 +19,7 @@ import { ScoringSystem } from '../systems/ScoringSystem.js';
 import { Camera } from '../rendering/Camera.js';
 import { EffectsSystem } from '../rendering/Effects.js';
 import { AssetLoader } from '../rendering/AssetLoader.js';
+import { SpriteAnimator } from '../rendering/SpriteAnimator.js';
 import { Renderer } from '../rendering/Renderer.js';
 
 /**
@@ -34,10 +35,11 @@ export class Game {
     this.input = new InputManager();
     this.audio = new AudioManager(this.storage);
     this.assets = new AssetLoader();
+    this.animator = new SpriteAnimator();
 
     this.market = new Market();
     this.camera = new Camera(this.market.width, this.market.height);
-    this.renderer = new Renderer(canvas, this.camera, this.assets);
+    this.renderer = new Renderer(canvas, this.camera, this.assets, this.animator);
     this.effects = new EffectsSystem();
     this.collision = new CollisionSystem(this.market.width, this.market.height);
 
@@ -85,6 +87,7 @@ export class Game {
     this.shopperSystem.reset();
     this.catcherSystem.reset();
     this.panicSystem.reset();
+    this.nectarSystem.reset();
     this.effects.reset();
     this.player.reset(MARKET_LAYOUT.playerSpawn.x, MARKET_LAYOUT.playerSpawn.y);
     this.camera.snapTo(this.player.x, this.player.y);
@@ -157,6 +160,7 @@ export class Game {
     this.shopperSystem.reset();
     this.catcherSystem.reset();
     this.panicSystem.reset();
+    this.nectarSystem.reset();
     this.effects.reset();
     this.scoring.reset();
     this.player.reset(MARKET_LAYOUT.playerSpawn.x, MARKET_LAYOUT.playerSpawn.y);
@@ -175,6 +179,7 @@ export class Game {
     if (this.state !== GAME_STATES.PLAYING) return;
     this.state = GAME_STATES.PAUSED;
     this.audio.setBuzzLevel(0, false);
+    this.audio.setMusicPaused(true);
     this.ui.showScreen(GAME_STATES.PAUSED);
   }
 
@@ -182,6 +187,7 @@ export class Game {
     if (this.state !== GAME_STATES.PAUSED) return;
     this.input.clearActionQueues();
     this.state = GAME_STATES.PLAYING;
+    this.audio.setMusicPaused(false);
     this.ui.showScreen(GAME_STATES.PLAYING);
   }
 
@@ -200,6 +206,7 @@ export class Game {
     this.captureTimer = 1.15;
     this.captureFlash = 1.0;
     this.audio.playCaught();
+    this.audio.setMusicPaused(true);
     this.camera.shake(14, 0.4);
     this.effects.spawnBurst(
       this.player.x,
@@ -211,7 +218,7 @@ export class Game {
       7,
       0.6
     );
-    this.effects.spawnPopup(this.player.x, this.player.y - 34, 'CAUGHT!', '#ff5252', 1.4, 1.1);
+    this.effects.spawnPopup(this.player.x, this.player.y - 34, 'NETTED!', '#ff5252', 1.4, 1.1);
   }
 
   finishCaptureSequence() {
@@ -231,6 +238,8 @@ export class Game {
   }
 
   update(dt) {
+    this.input.update(dt);
+
     if (this.input.consumePause()) {
       if (this.state === GAME_STATES.PLAYING) {
         this.pauseGame();
@@ -242,7 +251,6 @@ export class Game {
     }
 
     if (this.state === GAME_STATES.MENU) {
-      // Gentle living marketplace preview behind menu
       this.market.update(dt);
       this.shopperSystem.update(dt, { x: -9999, y: -9999 }, this.market, this.collision);
       this.effects.update(dt);
@@ -264,13 +272,11 @@ export class Game {
       return;
     }
 
-    // PLAYING state simulation
     this.player.update(dt, this.input);
     const hitWall = this.collision.resolveObstacles(this.player, this.market.obstacles);
     if (hitWall && this.player.isDashingActive()) {
-      // Interrupt dash momentum smoothly if slamming into a solid market stall
-      this.player.vx *= 0.2;
-      this.player.vy *= 0.2;
+      this.player.vx *= 0.25;
+      this.player.vy *= 0.25;
     }
 
     if (this.player.isDashingActive()) {
@@ -293,7 +299,7 @@ export class Game {
       this.camera
     );
     this.panicSystem.update(dt, this.shopperSystem.shoppers, this.effects);
-    this.nectarSystem.update(this.player, this.market.flowers, this.collision, this.effects);
+    this.nectarSystem.update(dt, this.player, this.market.flowers, this.collision, this.effects);
     this.environmentSystem.update(
       this.player,
       this.market,

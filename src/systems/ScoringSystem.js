@@ -66,7 +66,7 @@ export class ScoringSystem {
     this.eventBus.on(EVENTS.CATCHER_SLIPPED, ({ x, y }) => {
       this.incrementCombo();
       const awarded = this.addPoints(GAME_CONFIG.scoring.slipBonusPoints * 2);
-      this.effects.spawnPopup(x, y - 52, `+${awarded} NICE!`, '#ffd54f', 1.1);
+      this.effects.spawnPopup(x, y - 52, `+${awarded} CHAI TRAP!`, '#ffd54f', 1.1);
     });
 
     this.eventBus.on(EVENTS.CATCHER_DODGED, ({ x, y }) => {
@@ -76,9 +76,11 @@ export class ScoringSystem {
       this.effects.spawnPopup(x, y - 30, `+${awarded} CLOSE DODGE!`, '#80d8ff', 1.05);
     });
 
-    this.eventBus.on(EVENTS.NECTAR_COLLECTED, () => {
+    this.eventBus.on(EVENTS.NECTAR_COLLECTED, ({ points = 35, x, y }) => {
       this.stats.nectarsCollected += 1;
+      const awarded = this.addPoints(points);
       this.refreshComboTimer();
+      this.effects.spawnPopup(x, y - 48, `+${awarded}`, '#ffe082', 0.9, 0.8);
     });
 
     this.eventBus.on(EVENTS.PLAYER_CAUGHT, () => {

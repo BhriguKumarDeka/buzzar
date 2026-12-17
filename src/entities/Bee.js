@@ -18,12 +18,15 @@ export const DASH_PHASES = {
 };
 
 /**
- * Player-controlled Bee entity with state machine, directional sting, and 3-phase Sting Dash.
+ * Player-controlled Bee entity with state machine, input buffering,
+ * directional sting, and 3-phase Sting Dash.
  */
 export class Bee {
   constructor(x, y, eventBus) {
     this.x = x;
     this.y = y;
+    this.prevX = x;
+    this.prevY = y;
     this.vx = 0;
     this.vy = 0;
     this.radius = GAME_CONFIG.player.radius;
@@ -37,6 +40,7 @@ export class Bee {
     this.stingCooldownTimer = 0;
     this.stingTimer = 0;
     this.stingHitApplied = false;
+    this.teaStingApplied = false;
 
     this.dashTimer = 0;
     this.dashDirX = 1;
@@ -47,12 +51,13 @@ export class Bee {
 
     this.stunTimer = 0;
     this.animTime = 0;
-    this.invulnFlash = 0;
   }
 
   reset(x, y) {
     this.x = x;
     this.y = y;
+    this.prevX = x;
+    this.prevY = y;
     this.vx = 0;
     this.vy = 0;
     this.angle = 0;
@@ -62,18 +67,26 @@ export class Bee {
     this.stingCooldownTimer = 0;
     this.stingTimer = 0;
     this.stingHitApplied = false;
+    this.teaStingApplied = false;
     this.dashTimer = 0;
     this.dashHitShoppers.clear();
     this.dashHitCount = 0;
     this.dashTriggeredTea = false;
     this.stunTimer = 0;
     this.animTime = 0;
-    this.invulnFlash = 0;
     this.eventBus.emit(EVENTS.DASH_CHARGES_CHANGED, { charges: this.dashCharges });
   }
 
   canAct() {
     return this.state !== BEE_STATES.STUNNED && this.state !== BEE_STATES.CAUGHT;
+  }
+
+  canInitiateAction() {
+    return (
+      this.canAct() &&
+      this.state !== BEE_STATES.DASHING &&
+      this.state !== BEE_STATES.RECOVERING
+    );
   }
 
   isDashingActive() {
@@ -100,21 +113,20 @@ export class Bee {
   }
 
   tryStartSting() {
-    if (!this.canAct()) return false;
-    if (this.state === BEE_STATES.DASHING || this.state === BEE_STATES.RECOVERING) return false;
+    if (!this.canInitiateAction()) return false;
     if (this.stingCooldownTimer > 0) return false;
 
     this.state = BEE_STATES.STINGING;
     this.stingTimer = GAME_CONFIG.player.stingDuration;
     this.stingCooldownTimer = GAME_CONFIG.player.stingCooldown;
     this.stingHitApplied = false;
+    this.teaStingApplied = false;
     this.eventBus.emit(EVENTS.STING_PERFORMED, { x: this.x, y: this.y, angle: this.angle });
     return true;
   }
 
   tryStartDash(dirX, dirY) {
-    if (!this.canAct()) return false;
-    if (this.state === BEE_STATES.DASHING || this.state === BEE_STATES.RECOVERING) return false;
+    if (!this.canInitiateAction()) return false;
     if (this.dashCharges <= 0) return false;
 
     const len = Math.hypot(dirX, dirY) || 1;
@@ -161,16 +173,19 @@ export class Bee {
 
   update(dt, inputMgr) {
     this.animTime += dt;
+    this.prevX = this.x;
+    this.prevY = this.y;
+
     if (this.stingCooldownTimer > 0) {
       this.stingCooldownTimer = Math.max(0, this.stingCooldownTimer - dt);
     }
 
-    const move = inputMgr.getMovementVector();
-    const facing = inputMgr.getFacingDirection();
-
     if (this.state === BEE_STATES.CAUGHT) {
       return;
     }
+
+    const move = inputMgr.getMovementVector();
+    const facing = inputMgr.getFacingDirection();
 
     if (this.state === BEE_STATES.STUNNED) {
       this.stunTimer -= dt;
@@ -184,20 +199,25 @@ export class Bee {
       return;
     }
 
-    // Check action inputs (Sting & Dash)
-    if (inputMgr.consumeDash()) {
-      const dx = move.active ? move.x : facing.x;
-      const dy = move.active ? move.y : facing.y;
-      this.tryStartDash(dx, dy);
-    } else if (inputMgr.consumeSting()) {
-      this.tryStartSting();
+    // Consume buffered inputs ONLY when bee is ready to initiate an action
+    if (this.canInitiateAction()) {
+      if (inputMgr.hasBufferedDash() && this.dashCharges > 0) {
+        const dx = move.active ? move.x : facing.x;
+        const dy = move.active ? move.y : facing.y;
+        if (this.tryStartDash(dx, dy)) {
+          inputMgr.consumeDash();
+        }
+      } else if (inputMgr.hasBufferedSting() && this.stingCooldownTimer <= 0) {
+        if (this.tryStartSting()) {
+          inputMgr.consumeSting();
+        }
+      }
     }
 
     // Handle 3-phase Sting Dash
     if (this.state === BEE_STATES.DASHING) {
       this.dashTimer -= dt;
       if (this.dashPhase === DASH_PHASES.WINDUP) {
-        // Slight pull-back anticipation
         this.vx = -this.dashDirX * 85;
         this.vy = -this.dashDirY * 85;
         this.x += this.vx * dt;
@@ -235,7 +255,7 @@ export class Bee {
       return;
     }
 
-    // Normal flight movement (also active during stinging lunge)
+    // Normal flight movement
     const maxSpeed = GAME_CONFIG.player.maxSpeed;
     const accel = GAME_CONFIG.player.acceleration;
     const friction = GAME_CONFIG.player.friction;
@@ -248,7 +268,6 @@ export class Bee {
         this.vx = (this.vx / speed) * maxSpeed;
         this.vy = (this.vy / speed) * maxSpeed;
       }
-      // Smooth facing rotation
       const targetAngle = Math.atan2(move.y, move.x);
       let diff = targetAngle - this.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -292,26 +311,23 @@ export class Bee {
     return Math.min(1, Math.hypot(this.vx, this.vy) / GAME_CONFIG.player.maxSpeed);
   }
 
-  render(ctx, assets) {
+  render(ctx, assets, animator) {
     ctx.save();
 
-    // Hover shadow below bee (offset increases when flying vs caught)
     const hoverOffset = this.state === BEE_STATES.CAUGHT ? 3 : 12 + Math.sin(this.animTime * 9) * 2;
-    ctx.fillStyle = 'rgba(18, 14, 8, 0.28)';
+    ctx.fillStyle = 'rgba(20, 14, 8, 0.28)';
     ctx.beginPath();
     ctx.ellipse(this.x + 3, this.y + hoverOffset, 15, 11, this.angle, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sting attack flash cone
     if (this.state === BEE_STATES.STINGING) {
       const hb = this.getStingHitbox();
-      ctx.fillStyle = 'rgba(255, 235, 59, 0.25)';
+      ctx.fillStyle = 'rgba(255, 235, 59, 0.26)';
       ctx.beginPath();
       ctx.arc(hb.x, hb.y, hb.radius * 0.72, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Dash windup / active glow
     if (this.state === BEE_STATES.DASHING) {
       ctx.fillStyle =
         this.dashPhase === DASH_PHASES.WINDUP
@@ -322,21 +338,7 @@ export class Bee {
       ctx.fill();
     }
 
-    let spriteKey = 'bee_idle_1';
-    if (this.state === BEE_STATES.CAUGHT) {
-      spriteKey = 'bee_caught';
-    } else if (this.state === BEE_STATES.STUNNED) {
-      spriteKey = 'bee_stunned';
-    } else if (this.state === BEE_STATES.DASHING && this.dashPhase === DASH_PHASES.ACTIVE) {
-      spriteKey = 'bee_dash';
-    } else if (this.state === BEE_STATES.STINGING) {
-      spriteKey = 'bee_sting';
-    } else if (this.state === BEE_STATES.FLYING) {
-      spriteKey = Math.floor(this.animTime * 18) % 2 === 0 ? 'bee_fly_1' : 'bee_fly_2';
-    } else {
-      spriteKey = Math.floor(this.animTime * 10) % 2 === 0 ? 'bee_idle_1' : 'bee_idle_2';
-    }
-
+    const spriteKey = animator.getBeeSprite(this);
     const bobY = this.state === BEE_STATES.CAUGHT ? 0 : Math.sin(this.animTime * 11) * 1.8;
     const scale = this.state === BEE_STATES.DASHING && this.dashPhase === DASH_PHASES.WINDUP ? 0.88 : 1;
     const spriteSize = 58 * scale;

@@ -2,7 +2,7 @@ import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
 import { BEE_STATES } from '../entities/Bee.js';
 
 /**
- * Resolves Sting attacks and Sting Dash multi-hit attacks against shoppers.
+ * Resolves Sting attacks and swept Sting Dash multi-hit attacks against shoppers.
  */
 export class StingSystem {
   constructor(eventBus) {
@@ -41,14 +41,16 @@ export class StingSystem {
       }
     }
 
-    // 2. Active Sting Dash multi-hit window
+    // 2. Active Sting Dash swept multi-hit window
     if (player.isDashHitboxActive()) {
       for (let i = 0; i < shoppers.length; i++) {
         const s = shoppers[i];
         if (player.dashHitShoppers.has(s.id)) continue;
 
         if (
-          collisionSystem.circlesOverlap(
+          collisionSystem.segmentCircleOverlap(
+            player.prevX,
+            player.prevY,
             player.x,
             player.y,
             GAME_CONFIG.player.dashHitRadius,

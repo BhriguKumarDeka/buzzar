@@ -1,6 +1,5 @@
 /**
  * Web Audio API synthesizer for all gameplay SFX, subtle bee buzz, and optional market music.
- * Avoids repeatedly creating NoiseBuffers or AudioContexts per frame.
  */
 export class AudioManager {
   constructor(storage) {
@@ -17,6 +16,7 @@ export class AudioManager {
     this.musicTimer = null;
     this.musicStep = 0;
     this.isPlayingMusic = false;
+    this.musicPaused = false;
   }
 
   unlock() {
@@ -79,7 +79,11 @@ export class AudioManager {
     const now = this.ctx.currentTime;
     this.masterGain.gain.setTargetAtTime(this.settings.masterVolume, now, 0.02);
     this.sfxGain.gain.setTargetAtTime(this.settings.sfxEnabled ? 1 : 0, now, 0.02);
-    this.musicGain.gain.setTargetAtTime(this.settings.musicEnabled ? 0.24 : 0, now, 0.04);
+    this.musicGain.gain.setTargetAtTime(
+      this.settings.musicEnabled && !this.musicPaused ? 0.24 : 0,
+      now,
+      0.04
+    );
   }
 
   updateSettings(partial) {
@@ -92,6 +96,11 @@ export class AudioManager {
     return { ...this.settings };
   }
 
+  setMusicPaused(paused) {
+    this.musicPaused = paused;
+    this.applySettings();
+  }
+
   setBuzzLevel(speedRatio, active) {
     if (!this.ctx || !this.buzzGain) return;
     const now = this.ctx.currentTime;
@@ -102,18 +111,20 @@ export class AudioManager {
   }
 
   startMusic() {
-    if (!this.unlock() || this.isPlayingMusic) return;
+    if (!this.unlock()) return;
+    this.setMusicPaused(false);
+    if (this.isPlayingMusic) return;
     this.isPlayingMusic = true;
-    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
-    const bass = [130.81, 130.81, 174.61, 196.0, 146.83, 146.83, 196.0, 130.81];
+    // Playful Indian pentatonic / raga-inspired sitar-marimba groove
+    const melody = [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33];
+    const bass = [130.81, 130.81, 196.0, 130.81, 174.61, 174.61, 196.0, 130.81];
 
     const playBeat = () => {
-      if (!this.isPlayingMusic || !this.ctx) return;
+      if (!this.isPlayingMusic || !this.ctx || this.musicPaused) return;
       if (this.settings.musicEnabled && this.ctx.state === 'running') {
         const now = this.ctx.currentTime;
         const idx = this.musicStep % melody.length;
 
-        // Soft marimba pluck
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
@@ -126,7 +137,6 @@ export class AudioManager {
         osc.start(now);
         osc.stop(now + 0.24);
 
-        // Warm bass pulse on even steps
         if (this.musicStep % 2 === 0) {
           const bOsc = this.ctx.createOscillator();
           const bGain = this.ctx.createGain();
@@ -149,6 +159,7 @@ export class AudioManager {
 
   stopMusic() {
     this.isPlayingMusic = false;
+    this.musicPaused = false;
     if (this.musicTimer) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;

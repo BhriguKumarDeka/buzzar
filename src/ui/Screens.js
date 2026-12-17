@@ -1,0 +1,57 @@
+import { GAME_STATES } from '../core/GameState.js';
+
+/**
+ * Manages Main Menu, Pause Modal, and Game Over Run Summary overlays.
+ */
+export class Screens {
+  constructor() {
+    this.menuScreen = document.getElementById('menu-screen');
+    this.pauseScreen = document.getElementById('pause-screen');
+    this.gameOverScreen = document.getElementById('gameover-screen');
+
+    this.menuBestScore = document.getElementById('menu-best-score');
+    this.goFinalScore = document.getElementById('go-final-score');
+    this.goBestScore = document.getElementById('go-best-score');
+    this.newBestBadge = document.getElementById('new-best-badge');
+
+    this.statStings = document.getElementById('stat-stings');
+    this.statDashHits = document.getElementById('stat-dash-hits');
+    this.statPanics = document.getElementById('stat-panics');
+    this.statMaxCombo = document.getElementById('stat-max-combo');
+    this.statTea = document.getElementById('stat-tea');
+    this.statTime = document.getElementById('stat-time');
+  }
+
+  bindActions({ onPlay, onResume, onRestart, onMainMenu }) {
+    document.getElementById('btn-play').addEventListener('click', () => onPlay?.());
+    document.getElementById('btn-resume').addEventListener('click', () => onResume?.());
+    document.getElementById('btn-pause-restart').addEventListener('click', () => onRestart?.());
+    document.getElementById('btn-pause-menu').addEventListener('click', () => onMainMenu?.());
+    document.getElementById('btn-go-restart').addEventListener('click', () => onRestart?.());
+    document.getElementById('btn-go-menu').addEventListener('click', () => onMainMenu?.());
+  }
+
+  showState(state) {
+    this.menuScreen.classList.toggle('hidden', state !== GAME_STATES.MENU);
+    this.pauseScreen.classList.toggle('hidden', state !== GAME_STATES.PAUSED);
+    this.gameOverScreen.classList.toggle('hidden', state !== GAME_STATES.GAME_OVER);
+  }
+
+  updateBestScore(bestScore) {
+    this.menuBestScore.textContent = bestScore.toLocaleString();
+  }
+
+  showGameOver({ score, bestScore, isNewBest, maxCombo, stats }) {
+    this.showState(GAME_STATES.GAME_OVER);
+    this.goFinalScore.textContent = score.toLocaleString();
+    this.goBestScore.textContent = bestScore.toLocaleString();
+    this.newBestBadge.classList.toggle('hidden', !isNewBest);
+
+    this.statStings.textContent = String(stats.stings);
+    this.statDashHits.textContent = String(stats.dashHits);
+    this.statPanics.textContent = String(stats.panicsTriggered);
+    this.statMaxCombo.textContent = `${maxCombo}x`;
+    this.statTea.textContent = String(stats.teaSpills);
+    this.statTime.textContent = `${Math.round(stats.survivalSeconds)}s`;
+  }
+}

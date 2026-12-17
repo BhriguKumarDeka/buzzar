@@ -2,10 +2,17 @@ import { MARKET_LAYOUT } from './MarketLayout.js';
 import { Flower } from './Flowers.js';
 import { TeaStall } from './TeaStall.js';
 import { GAME_CONFIG } from '../config/GameConfig.js';
+import {
+  renderCrates,
+  renderBushes,
+  renderMarketStalls,
+  renderTreeTrunks,
+  renderTreeCanopies
+} from './Stalls.js';
 
 /**
- * Manages the static marketplace world, pre-rendered ground layer, colliders,
- * interactive tea stall, nectar flowers, and foreground tree canopies.
+ * Manages the static Indian Bazaar marketplace world, pre-rendered sandstone ground & rangoli,
+ * colliders, interactive Chai Tapri, nectar flowers, and foreground tree canopies.
  */
 export class Market {
   constructor() {
@@ -33,7 +40,6 @@ export class Market {
     this.trees = MARKET_LAYOUT.trees.map((t) => ({ ...t }));
     this.bushes = MARKET_LAYOUT.bushes.map((b) => ({ ...b }));
 
-    // Stalls solid AABBs (inset slightly for fair top-down canopy overhang)
     for (const s of this.stalls) {
       this.obstacles.push({
         shape: 'box',
@@ -44,7 +50,6 @@ export class Market {
       });
     }
 
-    // Tea stall solid AABB
     const ts = this.teaStall;
     this.obstacles.push({
       shape: 'box',
@@ -54,7 +59,6 @@ export class Market {
       h: ts.h - 20
     });
 
-    // Crates AABBs
     for (const c of this.crates) {
       this.obstacles.push({
         shape: 'box',
@@ -65,7 +69,6 @@ export class Market {
       });
     }
 
-    // Tree trunks (smaller than canopy!)
     for (const t of this.trees) {
       this.obstacles.push({
         shape: 'circle',
@@ -75,7 +78,6 @@ export class Market {
       });
     }
 
-    // Bushes
     for (const b of this.bushes) {
       this.obstacles.push({
         shape: 'circle',
@@ -96,26 +98,20 @@ export class Market {
     });
   }
 
-  /**
-   * Pre-renders the ground grass, cobblestone plazas, dirt paths, and border hedges
-   * onto an offscreen canvas so each frame only does a single fast drawImage.
-   */
   prerenderGround() {
     const ctx = this.groundCanvas.getContext('2d');
 
-    // Warm sunlit grass base
-    ctx.fillStyle = '#73ab4b';
+    // Lush monsoon grass outer garden base
+    ctx.fillStyle = '#6da644';
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Subtle grass tile checkerboard + tuft speckles
     for (let y = 0; y < this.height; y += 64) {
       for (let x = 0; x < this.width; x += 64) {
         if (((x / 64 + y / 64) | 0) % 2 === 0) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
           ctx.fillRect(x, y, 64, 64);
         }
-        // Decorative grass blades
-        ctx.fillStyle = 'rgba(48, 92, 28, 0.22)';
+        ctx.fillStyle = 'rgba(42, 86, 24, 0.22)';
         const gx = x + ((x * 13 + y * 7) % 44) + 10;
         const gy = y + ((x * 5 + y * 19) % 44) + 10;
         ctx.fillRect(gx, gy, 3, 7);
@@ -123,35 +119,35 @@ export class Market {
       }
     }
 
-    // Roads and central plaza
+    // Warm dusty ochre bazaar lanes
     for (const road of MARKET_LAYOUT.roads) {
       if (road.style === 'dirt') {
-        ctx.fillStyle = '#d9b57e';
+        ctx.fillStyle = '#dfb577';
         ctx.beginPath();
         ctx.roundRect(road.x, road.y, road.w, road.h, 24);
         ctx.fill();
 
-        ctx.strokeStyle = '#b98f56';
+        ctx.strokeStyle = '#bc8b4e';
         ctx.lineWidth = 4;
         ctx.stroke();
       }
     }
 
+    // Warm Rajasthani sandstone chowk avenues & central plaza
     for (const road of MARKET_LAYOUT.roads) {
       if (road.style === 'stone' || road.style === 'plaza') {
-        ctx.fillStyle = '#d7cfc2';
+        ctx.fillStyle = '#e7d4b5';
         ctx.beginPath();
         ctx.roundRect(road.x, road.y, road.w, road.h, 22);
         ctx.fill();
 
-        ctx.strokeStyle = '#a89f91';
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#b97b49';
+        ctx.lineWidth = 6;
         ctx.stroke();
 
-        // Cobblestone grid joints
-        ctx.strokeStyle = 'rgba(130, 120, 106, 0.22)';
+        ctx.strokeStyle = 'rgba(158, 108, 64, 0.2)';
         ctx.lineWidth = 2;
-        const step = 44;
+        const step = 48;
         for (let sx = road.x + step; sx < road.x + road.w; sx += step) {
           ctx.beginPath();
           ctx.moveTo(sx, road.y + 8);
@@ -167,28 +163,78 @@ export class Market {
       }
     }
 
-    // Central plaza decorative mosaic ring
-    ctx.save();
-    ctx.translate(960, 640);
-    ctx.strokeStyle = 'rgba(196, 134, 62, 0.45)';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(0, 0, 92, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 224, 130, 0.4)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, 74, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    // Central Chowk Rangoli Mandala
+    this.drawCentralRangoli(ctx, 960, 640);
 
-    // Wooden fence border around the marketplace
-    ctx.strokeStyle = '#6d4c2f';
-    ctx.lineWidth = 10;
+    // Scattered marigold petals near walkways
+    const petalColors = ['#ff9800', '#ffca28', '#e91e63'];
+    for (let i = 0; i < 65; i++) {
+      const px = 220 + ((i * 271) % (this.width - 440));
+      const py = 210 + ((i * 193) % (this.height - 420));
+      ctx.fillStyle = petalColors[i % petalColors.length];
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 3.5, 2, (i * 0.7) % Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Terracotta & teak bazaar boundary wall
+    ctx.strokeStyle = '#7c3f26';
+    ctx.lineWidth = 12;
     ctx.strokeRect(8, 8, this.width - 16, this.height - 16);
-    ctx.strokeStyle = '#9c6e44';
+    ctx.strokeStyle = '#d4844a';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, this.width - 16, this.height - 16);
+  }
+
+  drawCentralRangoli(ctx, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = 0.68;
+
+    // Outer terracotta border
+    ctx.fillStyle = '#d86c36';
+    ctx.beginPath();
+    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cream sandstone base disc
+    ctx.fillStyle = '#f7ebd2';
+    ctx.beginPath();
+    ctx.arc(0, 0, 86, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 12 lotus petals (magenta & marigold alternating)
+    for (let i = 0; i < 12; i++) {
+      ctx.save();
+      ctx.rotate((i / 12) * Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? '#e91e63' : '#ff9800';
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.quadraticCurveTo(18, -58, 0, -82);
+      ctx.quadraticCurveTo(-18, -58, 0, -34);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Inner peacock teal & saffron rings
+    ctx.fillStyle = '#00897b';
+    ctx.beginPath();
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffca28';
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff8e1';
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   update(dt) {
@@ -209,10 +255,8 @@ export class Market {
       ctx.drawImage(this.groundCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
     }
 
-    // Tea puddle sits on the ground layer beneath characters
     this.teaStall.renderPuddle(ctx);
 
-    // Flowers on ground
     for (let i = 0; i < this.flowers.length; i++) {
       const f = this.flowers[i];
       if (camera.isVisible(f.x, f.y, 70)) {
@@ -222,105 +266,18 @@ export class Market {
   }
 
   renderStructures(ctx, camera, assets) {
-    // Crates
-    for (const c of this.crates) {
-      if (!camera.isVisible(c.x, c.y, 80)) continue;
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 14, 8, 0.25)';
-      ctx.fillRect(c.x - c.w / 2 + 5, c.y - c.h / 2 + 6, c.w, c.h);
-      const drawn = assets.drawSprite(ctx, 'crates', c.x, c.y, c.w + 14, c.h + 14, 0);
-      if (!drawn) {
-        ctx.fillStyle = '#a1683a';
-        ctx.strokeStyle = '#5c3818';
-        ctx.lineWidth = 3;
-        ctx.fillRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
-        ctx.strokeRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
-      }
-      ctx.restore();
-    }
+    renderCrates(ctx, this.crates, camera, assets);
+    renderBushes(ctx, this.bushes, camera, assets);
+    renderMarketStalls(ctx, this.stalls, camera, assets);
 
-    // Bushes
-    for (const b of this.bushes) {
-      if (!camera.isVisible(b.x, b.y, 70)) continue;
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 14, 8, 0.22)';
-      ctx.beginPath();
-      ctx.arc(b.x + 4, b.y + 5, b.radius + 4, 0, Math.PI * 2);
-      ctx.fill();
-      const drawn = assets.drawSprite(ctx, 'bush', b.x, b.y, b.radius * 2.5, b.radius * 2.5, 0);
-      if (!drawn) {
-        ctx.fillStyle = '#388e3c';
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // Market stalls
-    for (const s of this.stalls) {
-      if (!camera.isVisible(s.x, s.y, 130)) continue;
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 14, 8, 0.28)';
-      ctx.beginPath();
-      ctx.roundRect(s.x - s.w / 2 + 6, s.y - s.h / 2 + 8, s.w, s.h, 12);
-      ctx.fill();
-      const spriteName = s.variant === 'red' ? 'stall_red' : 'stall_teal';
-      const drawn = assets.drawSprite(ctx, spriteName, s.x, s.y, s.w + 16, s.h + 16, s.angle);
-      if (!drawn) {
-        ctx.fillStyle = s.variant === 'red' ? '#d32f2f' : '#00897b';
-        ctx.strokeStyle = '#3e2723';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h, 10);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // Tea stall
     if (camera.isVisible(this.teaStall.centerX, this.teaStall.centerY, 160)) {
       this.teaStall.renderStall(ctx, assets);
     }
 
-    // Tree trunks (ground-level trunk ring before characters)
-    for (const t of this.trees) {
-      if (!camera.isVisible(t.x, t.y, t.canopyRadius + 30)) continue;
-      ctx.save();
-      ctx.fillStyle = 'rgba(18, 16, 10, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(t.x + 12, t.y + 14, t.canopyRadius * 0.9, t.canopyRadius * 0.85, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#5d4037';
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, t.trunkRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+    renderTreeTrunks(ctx, this.trees, camera);
   }
 
-  /**
-   * Renders tree canopies above characters; fades slightly if player flies underneath.
-   */
   renderForegroundCanopies(ctx, camera, assets, player) {
-    for (const t of this.trees) {
-      if (!camera.isVisible(t.x, t.y, t.canopyRadius + 30)) continue;
-      const dist = Math.hypot(player.x - t.x, player.y - t.y);
-      const underCanopy = dist < t.canopyRadius + 16;
-
-      ctx.save();
-      ctx.globalAlpha = underCanopy ? 0.45 : 0.95;
-      const size = t.canopyRadius * 2.25;
-      const drawn = assets.drawSprite(ctx, 'tree', t.x, t.y, size, size, 0);
-      if (!drawn) {
-        ctx.fillStyle = '#2e7d32';
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, t.canopyRadius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
+    renderTreeCanopies(ctx, this.trees, camera, assets, player);
   }
 }

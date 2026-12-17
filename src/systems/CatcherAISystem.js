@@ -1,4 +1,4 @@
-import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
+import { GAME_CONFIG } from '../config/GameConfig.js';
 import { BeeCatcher, CATCHER_STATES } from '../entities/BeeCatcher.js';
 import { MARKET_LAYOUT } from '../world/MarketLayout.js';
 
@@ -39,7 +39,6 @@ export class CatcherAISystem {
   update(dt, player, market, collisionSystem, effects) {
     this.elapsedTime += dt;
 
-    // Gradually escalate catcher count up to maxCount
     const desiredCount = Math.min(
       GAME_CONFIG.catchers.maxCount,
       GAME_CONFIG.catchers.initialCount +
@@ -52,35 +51,35 @@ export class CatcherAISystem {
       effects.spawnPopup(spawned.x, spawned.y - 36, 'NEW CATCHER!', '#ff5252', 1.05, 1.3);
     }
 
-    // Update each catcher
     for (let i = 0; i < this.catchers.length; i++) {
       const c = this.catchers[i];
       c.update(dt, player, market.obstacles);
       collisionSystem.resolveObstacles(c, market.obstacles);
 
-      // Evaluate net swipe capture or dodge reward
       if (c.state === CATCHER_STATES.SWIPE && !c.swipeHitEvaluated) {
-        c.swipeHitEvaluated = true;
         const hb = c.getNetHitbox();
-        // Player dashing out is immune only if outside net radius; fair check against bee center
-        if (collisionSystem.circlesOverlap(player.x, player.y, player.radius * 0.78, hb.x, hb.y, hb.radius)) {
+        // During active Sting Dash, only a direct center net hit catches the bee
+        const effectiveRadius = player.isDashingActive()
+          ? hb.radius * 0.65
+          : hb.radius;
+
+        if (
+          collisionSystem.circlesOverlap(
+            player.x,
+            player.y,
+            player.radius * 0.78,
+            hb.x,
+            hb.y,
+            effectiveRadius
+          )
+        ) {
+          c.swipeHitEvaluated = true;
           player.catchBee();
           return;
-        } else {
-          // Player was near the net and dodged it!
-          const nearDist = Math.hypot(player.x - hb.x, player.y - hb.y);
-          if (nearDist < hb.radius + 78 && !c.dodgeAwarded) {
-            c.dodgeAwarded = true;
-            this.eventBus.emit(EVENTS.CATCHER_DODGED, {
-              x: player.x,
-              y: player.y
-            });
-          }
         }
       }
     }
 
-    // Separation between catchers so they flank rather than stacking
     const sepDist = GAME_CONFIG.catchers.separationRadius;
     for (let i = 0; i < this.catchers.length; i++) {
       for (let j = i + 1; j < this.catchers.length; j++) {
@@ -89,11 +88,11 @@ export class CatcherAISystem {
     }
   }
 
-  render(ctx, camera, assets) {
+  render(ctx, camera, assets, animator) {
     for (let i = 0; i < this.catchers.length; i++) {
       const c = this.catchers[i];
       if (camera.isVisible(c.x, c.y, 120)) {
-        c.render(ctx, assets);
+        c.render(ctx, assets, animator);
       }
     }
   }

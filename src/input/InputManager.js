@@ -1,13 +1,14 @@
 /**
- * Unified InputManager supporting keyboard (WASD / Arrows / Space / Shift / Esc)
- * as well as virtual touch/pointer inputs so mobile controls plug in seamlessly.
+ * Unified InputManager with input buffering for responsive Sting and Dash timing,
+ * supporting keyboard and virtual touch/pointer inputs.
  */
 export class InputManager {
   constructor() {
     this.keysDown = new Set();
-    this.stingQueued = false;
-    this.dashQueued = false;
+    this.stingBufferTimer = 0;
+    this.dashBufferTimer = 0;
     this.pauseQueued = false;
+    this.bufferWindow = 0.15;
 
     this.lastMoveDir = { x: 1, y: 0 };
     this.virtualMove = { x: 0, y: 0 };
@@ -36,9 +37,9 @@ export class InputManager {
 
     if (!this.keysDown.has(code)) {
       if (code === 'Space') {
-        this.stingQueued = true;
+        this.stingBufferTimer = this.bufferWindow;
       } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
-        this.dashQueued = true;
+        this.dashBufferTimer = this.bufferWindow;
       } else if (code === 'Escape' || code === 'KeyP') {
         this.pauseQueued = true;
       }
@@ -57,6 +58,15 @@ export class InputManager {
     this.hasVirtualMove = false;
   }
 
+  update(dt) {
+    if (this.stingBufferTimer > 0) {
+      this.stingBufferTimer = Math.max(0, this.stingBufferTimer - dt);
+    }
+    if (this.dashBufferTimer > 0) {
+      this.dashBufferTimer = Math.max(0, this.dashBufferTimer - dt);
+    }
+  }
+
   setVirtualMove(x, y) {
     const mag = Math.hypot(x, y);
     if (mag > 0.08) {
@@ -72,11 +82,11 @@ export class InputManager {
   }
 
   triggerVirtualSting() {
-    this.stingQueued = true;
+    this.stingBufferTimer = this.bufferWindow;
   }
 
   triggerVirtualDash() {
-    this.dashQueued = true;
+    this.dashBufferTimer = this.bufferWindow;
   }
 
   triggerPause() {
@@ -114,15 +124,23 @@ export class InputManager {
     return { x: this.lastMoveDir.x, y: this.lastMoveDir.y };
   }
 
+  hasBufferedSting() {
+    return this.stingBufferTimer > 0;
+  }
+
+  hasBufferedDash() {
+    return this.dashBufferTimer > 0;
+  }
+
   consumeSting() {
-    const val = this.stingQueued;
-    this.stingQueued = false;
+    const val = this.stingBufferTimer > 0;
+    this.stingBufferTimer = 0;
     return val;
   }
 
   consumeDash() {
-    const val = this.dashQueued;
-    this.dashQueued = false;
+    const val = this.dashBufferTimer > 0;
+    this.dashBufferTimer = 0;
     return val;
   }
 
@@ -133,8 +151,8 @@ export class InputManager {
   }
 
   clearActionQueues() {
-    this.stingQueued = false;
-    this.dashQueued = false;
+    this.stingBufferTimer = 0;
+    this.dashBufferTimer = 0;
     this.pauseQueued = false;
   }
 

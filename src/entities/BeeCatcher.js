@@ -35,7 +35,9 @@ export class BeeCatcher {
     this.patrolTarget = { x, y };
     this.pickPatrolTarget(x, y);
     this.animTime = Math.random() * 10;
+    this.walkPhase = Math.random() * 2;
     this.dodgeAwarded = false;
+    this.playerEnteredThreatZone = false;
   }
 
   pickPatrolTarget(originX = this.x, originY = this.y) {
@@ -128,12 +130,12 @@ export class BeeCatcher {
         this.stateTimer = this.cfg.windupDuration;
         this.swipeHitEvaluated = false;
         this.dodgeAwarded = false;
+        this.playerEnteredThreatZone = true;
         this.facePoint(player.x, player.y, 1);
         this.eventBus.emit(EVENTS.CATCHER_WINDUP, { x: this.x, y: this.y });
         return;
       }
 
-      // Advanced catcher intercepts predicted player trajectory
       let targetX = player.x;
       let targetY = player.y;
       if (this.archetypeKey === 'advanced') {
@@ -150,7 +152,6 @@ export class BeeCatcher {
       this.stateTimer -= dt;
       this.vx *= Math.exp(-10 * dt);
       this.vy *= Math.exp(-10 * dt);
-      // Slight tracking early in windup, locked near the end so player can dodge fairly
       if (this.stateTimer > this.cfg.windupDuration * 0.35) {
         this.facePoint(player.x, player.y, dt * 8);
       }
@@ -160,8 +161,8 @@ export class BeeCatcher {
       if (this.stateTimer <= 0) {
         this.state = CATCHER_STATES.SWIPE;
         this.stateTimer = this.cfg.swipeDuration;
-        this.vx = Math.cos(this.angle) * 240;
-        this.vy = Math.sin(this.angle) * 240;
+        this.vx = Math.cos(this.angle) * 235;
+        this.vy = Math.sin(this.angle) * 235;
         this.eventBus.emit(EVENTS.CATCHER_SWIPE, { x: this.x, y: this.y });
       }
     } else if (this.state === CATCHER_STATES.SWIPE) {
@@ -172,6 +173,13 @@ export class BeeCatcher {
       this.vy *= Math.exp(-5 * dt);
 
       if (this.stateTimer <= 0) {
+        if (!this.swipeHitEvaluated && this.playerEnteredThreatZone && !this.dodgeAwarded) {
+          const hb = this.getNetHitbox();
+          if (Math.hypot(player.x - hb.x, player.y - hb.y) < hb.radius + 95) {
+            this.dodgeAwarded = true;
+            this.eventBus.emit(EVENTS.CATCHER_DODGED, { x: player.x, y: player.y });
+          }
+        }
         this.state = CATCHER_STATES.RECOVERY;
         this.stateTimer = this.cfg.recoveryDuration;
       }
@@ -192,24 +200,45 @@ export class BeeCatcher {
   steerToward(dx, dy, dist, speed, obstacles, dt) {
     let desiredVx = (dx / dist) * speed;
     let desiredVy = (dy / dist) * speed;
+    const nx = dx / dist;
+    const ny = dy / dist;
 
-    // Obstacle avoidance lookahead
-    const lookX = this.x + (desiredVx / speed) * 52;
-    const lookY = this.y + (desiredVy / speed) * 52;
+    const lookX = this.x + nx * 52;
+    const lookY = this.y + ny * 52;
     for (let i = 0; i < obstacles.length; i++) {
       const obs = obstacles[i];
-      const cx = obs.shape === 'circle' ? obs.x : obs.x + obs.w / 2;
-      const cy = obs.shape === 'circle' ? obs.y : obs.y + obs.h / 2;
-      const r = obs.shape === 'circle'
-        ? obs.radius + this.radius + 18
-        : Math.max(obs.w, obs.h) * 0.56 + this.radius + 14;
-      const odx = lookX - cx;
-      const ody = lookY - cy;
-      const odist = Math.hypot(odx, ody);
-      if (odist < r && odist > 0.01) {
-        const push = ((r - odist) / r) * speed * 1.5;
-        desiredVx += (odx / odist) * push;
-        desiredVy += (ody / odist) * push;
+      if (obs.shape === 'circle') {
+        const odx = lookX - obs.x;
+        const ody = lookY - obs.y;
+        const r = obs.radius + this.radius + 18;
+        const odist = Math.hypot(odx, ody);
+        if (odist < r && odist > 0.01) {
+          const ox = odx / odist;
+          const oy = ody / odist;
+          const tx = -oy;
+          const ty = ox;
+          const sign = tx * nx + ty * ny >= 0 ? 1 : -1;
+          const push = ((r - odist) / r) * speed * 1.4;
+          desiredVx += (ox * 0.8 + tx * sign * 0.8) * push;
+          desiredVy += (oy * 0.8 + ty * sign * 0.8) * push;
+        }
+      } else {
+        const closestX = Math.max(obs.x, Math.min(lookX, obs.x + obs.w));
+        const closestY = Math.max(obs.y, Math.min(lookY, obs.y + obs.h));
+        const odx = lookX - closestX;
+        const ody = lookY - closestY;
+        const odist = Math.hypot(odx, ody);
+        const pad = this.radius + 18;
+        if (odist < pad) {
+          const ox = odist > 0.01 ? odx / odist : (this.x < obs.x + obs.w / 2 ? -1 : 1);
+          const oy = odist > 0.01 ? ody / odist : (this.y < obs.y + obs.h / 2 ? -1 : 1);
+          const tx = -oy;
+          const ty = ox;
+          const sign = tx * nx + ty * ny >= 0 ? 1 : -1;
+          const push = ((pad - odist) / pad) * speed * 1.5;
+          desiredVx += (ox * 0.8 + tx * sign * 0.9) * push;
+          desiredVy += (oy * 0.8 + ty * sign * 0.9) * push;
+        }
       }
     }
 
@@ -223,7 +252,9 @@ export class BeeCatcher {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
-    if (Math.hypot(this.vx, this.vy) > 10) {
+    const moveSpeed = Math.hypot(this.vx, this.vy);
+    if (moveSpeed > 8) {
+      this.walkPhase += (moveSpeed / 34) * dt;
       this.facePoint(this.x + this.vx, this.y + this.vy, dt * 11);
     }
   }
@@ -236,10 +267,9 @@ export class BeeCatcher {
     this.angle += diff * Math.min(1, factor);
   }
 
-  render(ctx, assets) {
+  render(ctx, assets, animator) {
     ctx.save();
 
-    // Telegraph net attack zone during WINDUP & SWIPE
     if (this.state === CATCHER_STATES.WINDUP || this.state === CATCHER_STATES.SWIPE) {
       const hb = this.getNetHitbox();
       const progress =
@@ -262,25 +292,14 @@ export class BeeCatcher {
       ctx.stroke();
     }
 
-    // Shadow
     ctx.fillStyle = 'rgba(20, 14, 8, 0.28)';
     ctx.beginPath();
     ctx.ellipse(this.x + 3, this.y + 5, this.radius, this.radius * 0.85, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const prefix = `catcher_${this.archetypeKey}`;
-    let pose = 'walk_1';
-    if (this.state === CATCHER_STATES.WINDUP) {
-      pose = 'windup';
-    } else if (this.state === CATCHER_STATES.SWIPE) {
-      pose = 'swipe';
-    } else if (Math.hypot(this.vx, this.vy) > 12) {
-      const rate = this.state === CATCHER_STATES.CHASE ? 10 : 6;
-      pose = Math.floor(this.animTime * rate) % 2 === 0 ? 'walk_1' : 'walk_2';
-    }
-
+    const spriteKey = animator.getCatcherSprite(this);
     const size = 76;
-    const drawn = assets.drawSprite(ctx, `${prefix}_${pose}`, this.x, this.y, size, size, this.angle);
+    const drawn = assets.drawSprite(ctx, spriteKey, this.x, this.y, size, size, this.angle);
     if (!drawn) {
       ctx.fillStyle = this.archetypeKey === 'advanced' ? '#b71c1c' : '#6d4c41';
       ctx.beginPath();
@@ -288,7 +307,6 @@ export class BeeCatcher {
       ctx.fill();
     }
 
-    // Status indicators
     if (this.slipTimer > 0) {
       this.drawTag(ctx, 'SLIPPED!', '#ffca28');
     } else if (this.state === CATCHER_STATES.DETECT) {

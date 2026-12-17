@@ -36,75 +36,73 @@ export const GAME_CONFIG = {
 
   player: {
     radius: 16,
-    maxSpeed: 310,
-    acceleration: 2100,
-    friction: 1500,
-    stingCooldown: 0.34,
+    maxSpeed: 315,
+    acceleration: 2200,
+    friction: 1550,
+    stingCooldown: 0.32,
     stingDuration: 0.16,
-    stingRadius: 56,
+    stingRadius: 58,
     stingForwardOffset: 24,
     maxDashCharges: 3,
-    dashWindupDuration: 0.06,
+    dashWindupDuration: 0.055,
     dashActiveDuration: 0.20,
-    dashHitboxStart: 0.02,
-    dashHitboxEnd: 0.18,
-    dashRecoveryDuration: 0.12,
+    dashHitboxStart: 0.005,
+    dashHitboxEnd: 0.195,
+    dashRecoveryDuration: 0.11,
     dashSpeed: 880,
-    dashHitRadius: 34,
+    dashHitRadius: 36,
     stunDuration: 0.65
   },
 
   nectar: {
-    collectRadius: 34,
-    flowerRadius: 24,
-    respawnTime: 10.5,
-    initialActiveRatio: 0.85
+    collectRadius: 42,
+    flowerRadius: 26,
+    respawnTime: 9.5,
+    initialActiveRatio: 0.85,
+    bonusPoints: 35
   },
 
   panic: {
-    detectionRadius: 155,
-    propagationDelay: 0.16,
+    detectionRadius: 160,
+    propagationDelay: 0.15,
     stungDuration: 0.42,
     maxPanicDuration: 4.5,
-    recoverDuration: 1.4,
+    recoverDuration: 1.35,
     maxChainDepth: 6,
-    repanicCooldown: 2.2
+    repanicCooldown: 2.0
   },
 
   shoppers: {
     targetCount: 22,
     radius: 17,
-    separationRadius: 42,
+    separationRadius: 44,
     archetypes: {
       regular: {
-        label: 'Regular',
-        speed: 88,
-        panicSpeed: 195,
-        acceleration: 540,
+        label: 'Bazaar Shopper',
+        speed: 92,
+        panicSpeed: 200,
+        acceleration: 560,
         radius: 16,
         panicResistance: 1.0,
-        scoreBonus: 0,
-        weight: 0.55
+        scoreBonus: 0
       },
       sprinter: {
-        label: 'Sprinter',
-        speed: 122,
-        panicSpeed: 265,
-        acceleration: 760,
+        label: 'Chotu Runner',
+        speed: 128,
+        panicSpeed: 270,
+        acceleration: 780,
         radius: 15,
         panicResistance: 0.85,
-        scoreBonus: 40,
-        weight: 0.25
+        scoreBonus: 45
       },
       heavy: {
-        label: 'Heavy',
-        speed: 60,
-        panicSpeed: 138,
-        acceleration: 310,
+        label: 'Halwai Merchant',
+        speed: 64,
+        panicSpeed: 142,
+        acceleration: 330,
         radius: 21,
         panicResistance: 1.25,
-        scoreBonus: 25,
-        weight: 0.20
+        scoreBonus: 30
       }
     }
   },
@@ -113,33 +111,33 @@ export const GAME_CONFIG = {
     initialCount: 2,
     maxCount: 5,
     escalationInterval: 28,
-    separationRadius: 56,
+    separationRadius: 58,
     archetypes: {
       regular: {
-        label: 'Regular Catcher',
-        patrolSpeed: 96,
-        chaseSpeed: 212,
-        detectRadius: 270,
-        loseInterestRadius: 420,
+        label: 'Municipal Catcher',
+        patrolSpeed: 98,
+        chaseSpeed: 214,
+        detectRadius: 275,
+        loseInterestRadius: 430,
         attackRange: 62,
-        windupDuration: 0.44,
+        windupDuration: 0.45,
         swipeDuration: 0.15,
         recoveryDuration: 0.88,
-        netRadius: 54,
+        netRadius: 52,
         netReach: 34,
         radius: 20
       },
       advanced: {
-        label: 'Interceptor Catcher',
-        patrolSpeed: 112,
-        chaseSpeed: 238,
-        detectRadius: 340,
+        label: 'Inspector Catcher',
+        patrolSpeed: 114,
+        chaseSpeed: 240,
+        detectRadius: 345,
         loseInterestRadius: 490,
         attackRange: 68,
-        windupDuration: 0.36,
+        windupDuration: 0.37,
         swipeDuration: 0.14,
         recoveryDuration: 0.72,
-        netRadius: 58,
+        netRadius: 56,
         netReach: 38,
         radius: 20,
         predictionFactor: 0.48
@@ -148,9 +146,9 @@ export const GAME_CONFIG = {
   },
 
   teaStall: {
-    triggerRadius: 74,
-    cooldown: 11.0,
-    puddleRadius: 128,
+    triggerPadding: 44,
+    cooldown: 10.5,
+    puddleRadius: 132,
     puddleDuration: 6.5,
     shopperSlipDuration: 1.35,
     catcherSlipDuration: 1.85
@@ -164,7 +162,7 @@ export const GAME_CONFIG = {
     teaSpillPoints: 120,
     slipBonusPoints: 65,
     catcherDodgePoints: 90,
-    comboWindow: 3.4,
+    comboWindow: 3.5,
     maxComboMultiplier: 8,
     comboStep: 0.5
   }

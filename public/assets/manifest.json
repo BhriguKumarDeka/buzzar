@@ -1,262 +1,65 @@
 {
   "sheets": {
     "bee.png": "./assets/bee.png",
-    "shoppers.png": "./assets/shoppers.png",
+    "shoppers_regular.png": "./assets/shoppers_regular.png",
+    "shoppers_sprinter.png": "./assets/shoppers_sprinter.png",
+    "shoppers_heavy.png": "./assets/shoppers_heavy.png",
     "catchers.png": "./assets/catchers.png",
     "props.png": "./assets/props.png"
   },
   "sprites": {
-    "bee_fly_1": {
-      "sheet": "bee.png",
-      "x": 0,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "bee_fly_2": {
-      "sheet": "bee.png",
-      "x": 256,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "bee_sting": {
-      "sheet": "bee.png",
-      "x": 512,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "bee_dash": {
-      "sheet": "bee.png",
-      "x": 768,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "bee_idle_1": {
-      "sheet": "bee.png",
-      "x": 0,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "bee_idle_2": {
-      "sheet": "bee.png",
-      "x": 256,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "bee_stunned": {
-      "sheet": "bee.png",
-      "x": 512,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "bee_caught": {
-      "sheet": "bee.png",
-      "x": 768,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_regular_walk_1": {
-      "sheet": "shoppers.png",
-      "x": 0,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_regular_walk_2": {
-      "sheet": "shoppers.png",
-      "x": 256,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_regular_panic": {
-      "sheet": "shoppers.png",
-      "x": 512,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_regular_stung": {
-      "sheet": "shoppers.png",
-      "x": 768,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_sprinter_walk_1": {
-      "sheet": "shoppers.png",
-      "x": 0,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_sprinter_walk_2": {
-      "sheet": "shoppers.png",
-      "x": 256,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_sprinter_panic": {
-      "sheet": "shoppers.png",
-      "x": 512,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_sprinter_stung": {
-      "sheet": "shoppers.png",
-      "x": 768,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_heavy_walk_1": {
-      "sheet": "shoppers.png",
-      "x": 0,
-      "y": 512,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_heavy_walk_2": {
-      "sheet": "shoppers.png",
-      "x": 256,
-      "y": 512,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_heavy_panic": {
-      "sheet": "shoppers.png",
-      "x": 512,
-      "y": 512,
-      "w": 256,
-      "h": 256
-    },
-    "shopper_heavy_stung": {
-      "sheet": "shoppers.png",
-      "x": 768,
-      "y": 512,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_regular_walk_1": {
-      "sheet": "catchers.png",
-      "x": 0,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_regular_walk_2": {
-      "sheet": "catchers.png",
-      "x": 256,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_regular_windup": {
-      "sheet": "catchers.png",
-      "x": 512,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_regular_swipe": {
-      "sheet": "catchers.png",
-      "x": 768,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_advanced_walk_1": {
-      "sheet": "catchers.png",
-      "x": 0,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_advanced_walk_2": {
-      "sheet": "catchers.png",
-      "x": 256,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_advanced_windup": {
-      "sheet": "catchers.png",
-      "x": 512,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "catcher_advanced_swipe": {
-      "sheet": "catchers.png",
-      "x": 768,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "stall_red": {
-      "sheet": "props.png",
-      "x": 0,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "stall_teal": {
-      "sheet": "props.png",
-      "x": 256,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "tea_stall": {
-      "sheet": "props.png",
-      "x": 512,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "crates": {
-      "sheet": "props.png",
-      "x": 768,
-      "y": 0,
-      "w": 256,
-      "h": 256
-    },
-    "tree": {
-      "sheet": "props.png",
-      "x": 0,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "bush": {
-      "sheet": "props.png",
-      "x": 256,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "flower_active": {
-      "sheet": "props.png",
-      "x": 512,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    },
-    "flower_depleted": {
-      "sheet": "props.png",
-      "x": 768,
-      "y": 256,
-      "w": 256,
-      "h": 256
-    }
+    "bee_fly_1": { "sheet": "bee.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "bee_fly_2": { "sheet": "bee.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "bee_sting": { "sheet": "bee.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "bee_dash": { "sheet": "bee.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "bee_idle_1": { "sheet": "bee.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "bee_idle_2": { "sheet": "bee.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "bee_stunned": { "sheet": "bee.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "bee_caught": { "sheet": "bee.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "shopper_regular_walk_1": { "sheet": "shoppers_regular.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "shopper_regular_walk_2": { "sheet": "shoppers_regular.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "shopper_regular_walk_3": { "sheet": "shoppers_regular.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "shopper_regular_walk_4": { "sheet": "shoppers_regular.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "shopper_regular_panic_1": { "sheet": "shoppers_regular.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "shopper_regular_panic_2": { "sheet": "shoppers_regular.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "shopper_regular_stung": { "sheet": "shoppers_regular.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "shopper_regular_slip": { "sheet": "shoppers_regular.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "shopper_sprinter_walk_1": { "sheet": "shoppers_sprinter.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "shopper_sprinter_walk_2": { "sheet": "shoppers_sprinter.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "shopper_sprinter_walk_3": { "sheet": "shoppers_sprinter.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "shopper_sprinter_walk_4": { "sheet": "shoppers_sprinter.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "shopper_sprinter_panic_1": { "sheet": "shoppers_sprinter.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "shopper_sprinter_panic_2": { "sheet": "shoppers_sprinter.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "shopper_sprinter_stung": { "sheet": "shoppers_sprinter.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "shopper_sprinter_slip": { "sheet": "shoppers_sprinter.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "shopper_heavy_walk_1": { "sheet": "shoppers_heavy.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "shopper_heavy_walk_2": { "sheet": "shoppers_heavy.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "shopper_heavy_walk_3": { "sheet": "shoppers_heavy.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "shopper_heavy_walk_4": { "sheet": "shoppers_heavy.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "shopper_heavy_panic_1": { "sheet": "shoppers_heavy.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "shopper_heavy_panic_2": { "sheet": "shoppers_heavy.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "shopper_heavy_stung": { "sheet": "shoppers_heavy.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "shopper_heavy_slip": { "sheet": "shoppers_heavy.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "catcher_regular_walk_1": { "sheet": "catchers.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "catcher_regular_walk_2": { "sheet": "catchers.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "catcher_regular_windup": { "sheet": "catchers.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "catcher_regular_swipe": { "sheet": "catchers.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "catcher_advanced_walk_1": { "sheet": "catchers.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "catcher_advanced_walk_2": { "sheet": "catchers.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "catcher_advanced_windup": { "sheet": "catchers.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "catcher_advanced_swipe": { "sheet": "catchers.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "stall_red": { "sheet": "props.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "stall_teal": { "sheet": "props.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "tea_stall": { "sheet": "props.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "crates": { "sheet": "props.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "tree": { "sheet": "props.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "bush": { "sheet": "props.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "flower_active": { "sheet": "props.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "flower_depleted": { "sheet": "props.png", "x": 768, "y": 256, "w": 256, "h": 256 }
   }
 }
