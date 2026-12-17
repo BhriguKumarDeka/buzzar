@@ -1,0 +1,322 @@
+import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
+import { EventBus } from '../core/EventBus.js';
+import { GAME_STATES } from '../core/GameState.js';
+import { GameLoop } from '../core/GameLoop.js';
+import { InputManager } from '../input/InputManager.js';
+import { AudioManager } from '../audio/AudioManager.js';
+import { Storage } from '../storage/Storage.js';
+import { Market } from '../world/Market.js';
+import { MARKET_LAYOUT } from '../world/MarketLayout.js';
+import { Bee, BEE_STATES } from '../entities/Bee.js';
+import { CollisionSystem } from '../systems/CollisionSystem.js';
+import { StingSystem } from '../systems/StingSystem.js';
+import { PanicSystem } from '../systems/PanicSystem.js';
+import { CatcherAISystem } from '../systems/CatcherAISystem.js';
+import { NectarSystem } from '../systems/NectarSystem.js';
+import { EnvironmentSystem } from '../systems/EnvironmentSystem.js';
+import { ShopperSystem } from '../systems/ShopperSystem.js';
+import { ScoringSystem } from '../systems/ScoringSystem.js';
+import { Camera } from '../rendering/Camera.js';
+import { EffectsSystem } from '../rendering/Effects.js';
+import { AssetLoader } from '../rendering/AssetLoader.js';
+import { Renderer } from '../rendering/Renderer.js';
+
+/**
+ * Top-level game orchestrator wiring systems, game states, audio feedback, and UI hooks.
+ */
+export class Game {
+  constructor(canvas, ui) {
+    this.canvas = canvas;
+    this.ui = ui;
+
+    this.eventBus = new EventBus();
+    this.storage = new Storage();
+    this.input = new InputManager();
+    this.audio = new AudioManager(this.storage);
+    this.assets = new AssetLoader();
+
+    this.market = new Market();
+    this.camera = new Camera(this.market.width, this.market.height);
+    this.renderer = new Renderer(canvas, this.camera, this.assets);
+    this.effects = new EffectsSystem();
+    this.collision = new CollisionSystem(this.market.width, this.market.height);
+
+    this.player = new Bee(
+      MARKET_LAYOUT.playerSpawn.x,
+      MARKET_LAYOUT.playerSpawn.y,
+      this.eventBus
+    );
+    this.shopperSystem = new ShopperSystem();
+    this.stingSystem = new StingSystem(this.eventBus);
+    this.panicSystem = new PanicSystem(this.eventBus);
+    this.catcherSystem = new CatcherAISystem(this.eventBus);
+    this.nectarSystem = new NectarSystem(this.eventBus);
+    this.environmentSystem = new EnvironmentSystem(this.eventBus);
+    this.scoring = new ScoringSystem(this.eventBus, this.effects);
+
+    this.state = GAME_STATES.MENU;
+    this.captureTimer = 0;
+    this.captureFlash = 0;
+    this.dashTrailAccum = 0;
+
+    this.loop = new GameLoop(
+      (dt) => this.update(dt),
+      () => this.render()
+    );
+
+    this.bindAudioEvents();
+    this.bindUIEvents();
+    this.handleResize = () => this.renderer.resize();
+    window.addEventListener('resize', this.handleResize);
+  }
+
+  async init() {
+    this.renderer.resize();
+    await this.assets.load('./assets/manifest.json');
+    this.resetWorldForDemo();
+    this.ui.syncSettings(this.audio.getSettings());
+    this.ui.updateBestScore(this.storage.getBestScore());
+    this.ui.showScreen(GAME_STATES.MENU);
+    this.loop.start();
+  }
+
+  resetWorldForDemo() {
+    this.market.resetDynamicObjects();
+    this.shopperSystem.reset();
+    this.catcherSystem.reset();
+    this.panicSystem.reset();
+    this.effects.reset();
+    this.player.reset(MARKET_LAYOUT.playerSpawn.x, MARKET_LAYOUT.playerSpawn.y);
+    this.camera.snapTo(this.player.x, this.player.y);
+  }
+
+  bindAudioEvents() {
+    this.eventBus.on(EVENTS.STING_PERFORMED, () => this.audio.playSting(false));
+    this.eventBus.on(EVENTS.SHOPPER_STUNG, ({ viaDash }) => {
+      if (!viaDash) this.audio.playSting(true);
+      this.audio.playShopperReaction();
+    });
+    this.eventBus.on(EVENTS.DASH_STARTED, () => this.audio.playDash());
+    this.eventBus.on(EVENTS.DASH_HIT, ({ hitCount }) => this.audio.playDashHit(hitCount));
+    this.eventBus.on(EVENTS.SHOPPER_PANICKED, () => this.audio.playShopperPanic());
+    this.eventBus.on(EVENTS.NECTAR_COLLECTED, () => this.audio.playNectarCollect());
+    this.eventBus.on(EVENTS.CATCHER_DETECTED_PLAYER, () => this.audio.playCatcherDetect());
+    this.eventBus.on(EVENTS.CATCHER_SWIPE, () => this.audio.playNetSwipe());
+    this.eventBus.on(EVENTS.TEA_SPILLED, () => this.audio.playTeaSpill());
+    this.eventBus.on(EVENTS.PLAYER_STUNNED, () => this.audio.playStun());
+    this.eventBus.on(EVENTS.PLAYER_CAUGHT, () => this.onPlayerCaught());
+  }
+
+  bindUIEvents() {
+    this.eventBus.on(EVENTS.SCORE_UPDATED, (data) => {
+      this.ui.updateScore(data.score, data.combo, data.comboRatio);
+    });
+    this.eventBus.on(EVENTS.COMBO_UPDATED, (data) => {
+      this.ui.updateCombo(data.combo, data.comboRatio);
+    });
+    this.eventBus.on(EVENTS.COMBO_RESET, () => {
+      this.ui.updateCombo(1, 0);
+    });
+    this.eventBus.on(EVENTS.DASH_CHARGES_CHANGED, ({ charges, refilled }) => {
+      this.ui.updateDashCharges(charges, refilled);
+    });
+
+    this.ui.bindCallbacks({
+      onPlay: () => {
+        this.audio.unlock();
+        this.audio.playUiClick();
+        this.startNewRun();
+      },
+      onResume: () => {
+        this.audio.playUiClick();
+        this.resumeGame();
+      },
+      onRestart: () => {
+        this.audio.playUiClick();
+        this.startNewRun();
+      },
+      onMainMenu: () => {
+        this.audio.playUiClick();
+        this.returnToMenu();
+      },
+      onPauseBtn: () => {
+        this.audio.playUiClick();
+        if (this.state === GAME_STATES.PLAYING) this.pauseGame();
+        else if (this.state === GAME_STATES.PAUSED) this.resumeGame();
+      },
+      onSettingsChange: (partial) => {
+        this.audio.updateSettings(partial);
+        this.ui.syncSettings(this.audio.getSettings());
+      }
+    });
+  }
+
+  startNewRun() {
+    this.input.clearActionQueues();
+    this.market.resetDynamicObjects();
+    this.shopperSystem.reset();
+    this.catcherSystem.reset();
+    this.panicSystem.reset();
+    this.effects.reset();
+    this.scoring.reset();
+    this.player.reset(MARKET_LAYOUT.playerSpawn.x, MARKET_LAYOUT.playerSpawn.y);
+    this.camera.snapTo(this.player.x, this.player.y);
+
+    this.captureTimer = 0;
+    this.captureFlash = 0;
+    this.state = GAME_STATES.PLAYING;
+    this.audio.startMusic();
+    this.ui.showScreen(GAME_STATES.PLAYING);
+    this.ui.updateBestScore(this.storage.getBestScore());
+    this.ui.updateDashCharges(this.player.dashCharges, false);
+  }
+
+  pauseGame() {
+    if (this.state !== GAME_STATES.PLAYING) return;
+    this.state = GAME_STATES.PAUSED;
+    this.audio.setBuzzLevel(0, false);
+    this.ui.showScreen(GAME_STATES.PAUSED);
+  }
+
+  resumeGame() {
+    if (this.state !== GAME_STATES.PAUSED) return;
+    this.input.clearActionQueues();
+    this.state = GAME_STATES.PLAYING;
+    this.ui.showScreen(GAME_STATES.PLAYING);
+  }
+
+  returnToMenu() {
+    this.state = GAME_STATES.MENU;
+    this.audio.setBuzzLevel(0, false);
+    this.audio.stopMusic();
+    this.resetWorldForDemo();
+    this.ui.updateBestScore(this.storage.getBestScore());
+    this.ui.showScreen(GAME_STATES.MENU);
+  }
+
+  onPlayerCaught() {
+    if (this.state === GAME_STATES.CAPTURING || this.state === GAME_STATES.GAME_OVER) return;
+    this.state = GAME_STATES.CAPTURING;
+    this.captureTimer = 1.15;
+    this.captureFlash = 1.0;
+    this.audio.playCaught();
+    this.camera.shake(14, 0.4);
+    this.effects.spawnBurst(
+      this.player.x,
+      this.player.y,
+      24,
+      ['#ff5252', '#ffd54f', '#ffffff'],
+      80,
+      280,
+      7,
+      0.6
+    );
+    this.effects.spawnPopup(this.player.x, this.player.y - 34, 'CAUGHT!', '#ff5252', 1.4, 1.1);
+  }
+
+  finishCaptureSequence() {
+    this.state = GAME_STATES.GAME_OVER;
+    this.audio.setBuzzLevel(0, false);
+    const finalScore = this.scoring.score;
+    const isNewBest = this.storage.updateRunRecord(finalScore, this.scoring.maxCombo);
+    const bestScore = this.storage.getBestScore();
+    this.ui.updateBestScore(bestScore);
+    this.ui.showGameOver({
+      score: finalScore,
+      bestScore,
+      isNewBest,
+      maxCombo: this.scoring.maxCombo,
+      stats: this.scoring.stats
+    });
+  }
+
+  update(dt) {
+    if (this.input.consumePause()) {
+      if (this.state === GAME_STATES.PLAYING) {
+        this.pauseGame();
+        return;
+      } else if (this.state === GAME_STATES.PAUSED) {
+        this.resumeGame();
+        return;
+      }
+    }
+
+    if (this.state === GAME_STATES.MENU) {
+      // Gentle living marketplace preview behind menu
+      this.market.update(dt);
+      this.shopperSystem.update(dt, { x: -9999, y: -9999 }, this.market, this.collision);
+      this.effects.update(dt);
+      return;
+    }
+
+    if (this.state === GAME_STATES.PAUSED || this.state === GAME_STATES.GAME_OVER) {
+      return;
+    }
+
+    if (this.state === GAME_STATES.CAPTURING) {
+      this.captureTimer -= dt;
+      this.captureFlash = Math.max(0, this.captureFlash - dt * 1.4);
+      this.effects.update(dt);
+      this.camera.update(dt, this.player.x, this.player.y);
+      if (this.captureTimer <= 0) {
+        this.finishCaptureSequence();
+      }
+      return;
+    }
+
+    // PLAYING state simulation
+    this.player.update(dt, this.input);
+    const hitWall = this.collision.resolveObstacles(this.player, this.market.obstacles);
+    if (hitWall && this.player.isDashingActive()) {
+      // Interrupt dash momentum smoothly if slamming into a solid market stall
+      this.player.vx *= 0.2;
+      this.player.vy *= 0.2;
+    }
+
+    if (this.player.isDashingActive()) {
+      this.dashTrailAccum += dt;
+      if (this.dashTrailAccum >= 0.025) {
+        this.dashTrailAccum = 0;
+        this.effects.emitDashTrail(this.player.x, this.player.y, this.player.angle);
+      }
+    }
+
+    this.audio.setBuzzLevel(this.player.getSpeedRatio(), this.player.state !== BEE_STATES.CAUGHT);
+
+    this.market.update(dt);
+    this.shopperSystem.update(dt, this.player, this.market, this.collision);
+    this.stingSystem.update(
+      this.player,
+      this.shopperSystem.shoppers,
+      this.collision,
+      this.effects,
+      this.camera
+    );
+    this.panicSystem.update(dt, this.shopperSystem.shoppers, this.effects);
+    this.nectarSystem.update(this.player, this.market.flowers, this.collision, this.effects);
+    this.environmentSystem.update(
+      this.player,
+      this.market,
+      this.shopperSystem.shoppers,
+      this.catcherSystem.catchers,
+      this.effects,
+      this.camera
+    );
+    this.catcherSystem.update(dt, this.player, this.market, this.collision, this.effects);
+
+    this.scoring.update(dt);
+    this.effects.update(dt);
+    this.camera.update(dt, this.player.x, this.player.y);
+  }
+
+  render() {
+    this.renderer.render({
+      market: this.market,
+      shopperSystem: this.shopperSystem,
+      catcherSystem: this.catcherSystem,
+      player: this.player,
+      effects: this.effects,
+      captureFlash: this.captureFlash
+    });
+  }
+}

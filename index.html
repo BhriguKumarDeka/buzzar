@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Buzz Chaos — Market Mayhem Arcade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div id="game-container">
+      <canvas id="game-canvas" aria-label="Buzz Chaos Game Canvas"></canvas>
+
+      <!-- Gameplay HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-pill score-pill">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+
+          <div id="hud-combo-box" class="hud-pill combo-pill">
+            <div class="combo-row">
+              <span class="hud-label">CHAOS</span>
+              <span id="hud-combo" class="hud-value combo-value">1x</span>
+            </div>
+            <div class="combo-bar-track">
+              <div id="hud-combo-bar" class="combo-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-right-group">
+            <div class="hud-pill best-pill">
+              <span class="hud-label">BEST</span>
+              <span id="hud-best" class="hud-value">0</span>
+            </div>
+            <button id="btn-pause" class="icon-btn" type="button" title="Pause (Esc)" aria-label="Pause Game">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div id="dash-panel" class="dash-panel">
+            <span class="dash-label">STING DASH</span>
+            <div class="dash-pips" id="dash-pips">
+              <div class="dash-pip active" data-index="0"></div>
+              <div class="dash-pip active" data-index="1"></div>
+              <div class="dash-pip active" data-index="2"></div>
+            </div>
+            <span id="nectar-hint" class="nectar-hint"></span>
+          </div>
+        </div>
+
+        <!-- Touch controls for mobile / tablet browsers -->
+        <div id="touch-controls" class="touch-controls hidden">
+          <div id="touch-joystick" class="touch-joystick">
+            <div id="touch-knob" class="touch-knob"></div>
+          </div>
+          <div class="touch-actions">
+            <button id="touch-sting" class="touch-btn touch-sting" type="button">STING</button>
+            <button id="touch-dash" class="touch-btn touch-dash" type="button">DASH</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="menu-screen" class="overlay-screen">
+        <div class="panel menu-panel">
+          <div class="logo-badge">
+            <span class="bee-emblem" aria-hidden="true">🐝</span>
+            <div>
+              <h1 class="game-title">BUZZ CHAOS</h1>
+              <p class="game-subtitle">Market Mayhem Survival Arcade</p>
+            </div>
+          </div>
+
+          <div class="best-banner">
+            <span>BEST SCORE</span>
+            <strong id="menu-best-score">0</strong>
+          </div>
+
+          <button id="btn-play" class="primary-btn" type="button">PLAY MARKET</button>
+
+          <div class="instructions-grid">
+            <div class="instruction-item">
+              <span class="keycap">WASD / Arrows</span>
+              <span>Fly around the market</span>
+            </div>
+            <div class="instruction-item">
+              <span class="keycap">Space</span>
+              <span>Sting shoppers &amp; start panic chains</span>
+            </div>
+            <div class="instruction-item">
+              <span class="keycap">Shift</span>
+              <span>Sting Dash through multiple shoppers</span>
+            </div>
+            <div class="instruction-item">
+              <span class="keycap">Flowers &amp; Tea</span>
+              <span>Flowers refill 3 dashes &bull; Dash Tea Stall to spill!</span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-header">AUDIO SETTINGS</div>
+            <div class="setting-row">
+              <label for="menu-volume">Master Volume</label>
+              <input id="menu-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+            </div>
+            <div class="setting-toggles">
+              <label class="toggle-chip">
+                <input id="menu-sfx" type="checkbox" checked />
+                <span>Sound FX</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="menu-music" type="checkbox" checked />
+                <span>Market Music</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-screen" class="overlay-screen hidden">
+        <div class="panel modal-panel">
+          <h2 class="modal-title">PAUSED</h2>
+          <div class="modal-actions">
+            <button id="btn-resume" class="primary-btn" type="button">RESUME</button>
+            <button id="btn-pause-restart" class="secondary-btn" type="button">RESTART RUN</button>
+            <button id="btn-pause-menu" class="ghost-btn" type="button">MAIN MENU</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-header">AUDIO SETTINGS</div>
+            <div class="setting-row">
+              <label for="pause-volume">Master Volume</label>
+              <input id="pause-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+            </div>
+            <div class="setting-toggles">
+              <label class="toggle-chip">
+                <input id="pause-sfx" type="checkbox" checked />
+                <span>Sound FX</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="pause-music" type="checkbox" checked />
+                <span>Market Music</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-screen" class="overlay-screen hidden">
+        <div class="panel modal-panel gameover-panel">
+          <div id="new-best-badge" class="new-best-badge hidden">NEW BEST SCORE!</div>
+          <h2 class="modal-title">NETTED!</h2>
+          <p class="gameover-tagline">The market catchers finally bagged you.</p>
+
+          <div class="score-summary-row">
+            <div class="summary-box">
+              <span>FINAL SCORE</span>
+              <strong id="go-final-score">0</strong>
+            </div>
+            <div class="summary-box highlight">
+              <span>BEST SCORE</span>
+              <strong id="go-best-score">0</strong>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-cell"><span>Stings</span><strong id="stat-stings">0</strong></div>
+            <div class="stat-cell"><span>Dash Hits</span><strong id="stat-dash-hits">0</strong></div>
+            <div class="stat-cell"><span>Panics</span><strong id="stat-panics">0</strong></div>
+            <div class="stat-cell"><span>Max Combo</span><strong id="stat-max-combo">1x</strong></div>
+            <div class="stat-cell"><span>Tea Spills</span><strong id="stat-tea">0</strong></div>
+            <div class="stat-cell"><span>Time</span><strong id="stat-time">0s</strong></div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-go-restart" class="primary-btn" type="button">BUZZ AGAIN</button>
+            <button id="btn-go-menu" class="ghost-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "buzz-chaos",
+  "version": "1.0.0",
+  "description": "Buzz Chaos - 2D top-down arcade survival game in a lively outdoor marketplace",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "vite": "^6.0.0"
+  }
+}
