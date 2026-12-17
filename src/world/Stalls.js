@@ -1,49 +1,32 @@
 /**
- * Renders Indian Bazaar shops, spice sacks/matkas, handcarts, dhurrie rugs,
- * festive marigold torans, hibiscus bushes, and banyan trees.
+ * Renders 6 distinct rural Indian Haat shops, chaotic street clutter
+ * (fallen bicycles, bricks, matkas, bori sacks, thelas, charpais), bushes, and banyan trees.
  */
 
-export function renderGroundDecals(ctx, decals, camera, assets) {
-  for (let i = 0; i < decals.length; i++) {
-    const d = decals[i];
-    if (!camera.isVisible(d.x, d.y, 90)) continue;
-    assets.drawSprite(ctx, d.sprite, d.x, d.y, d.w, d.h, d.angle || 0);
-  }
-}
+const SHOP_SPRITES = {
+  tambu: 'shop_tambu',
+  fruit: 'shop_fruit',
+  pottery: 'shop_pottery',
+  spice: 'shop_spice',
+  cloth: 'shop_cloth',
+  mithai: 'shop_mithai'
+};
 
-export function renderCrates(ctx, crates, camera, assets) {
-  for (let i = 0; i < crates.length; i++) {
-    const c = crates[i];
-    if (!camera.isVisible(c.x, c.y, 90)) continue;
-    ctx.save();
-    ctx.fillStyle = 'rgba(28, 16, 8, 0.25)';
-    ctx.beginPath();
-    ctx.roundRect(c.x - c.w / 2 + 5, c.y - c.h / 2 + 6, c.w, c.h, 10);
-    ctx.fill();
-
-    const drawn = assets.drawSprite(ctx, 'crates', c.x, c.y, c.w + 22, c.h + 22, 0);
-    if (!drawn) {
-      ctx.fillStyle = '#a1683a';
-      ctx.strokeStyle = '#5c3818';
-      ctx.lineWidth = 3;
-      ctx.fillRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
-      ctx.strokeRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
-    }
-    ctx.restore();
-  }
-}
-
-export function renderIndianProps(ctx, props, camera, assets) {
+export function renderRuralProps(ctx, props, camera, assets) {
   for (let i = 0; i < props.length; i++) {
     const p = props[i];
-    if (!camera.isVisible(p.x, p.y, 90)) continue;
+    if (!camera.isVisible(p.x, p.y, 100)) continue;
     ctx.save();
-    ctx.fillStyle = 'rgba(28, 16, 8, 0.24)';
+    ctx.translate(p.x, p.y);
+    if (p.angle) ctx.rotate(p.angle);
+    ctx.fillStyle = 'rgba(24, 14, 8, 0.22)';
     ctx.beginPath();
-    ctx.roundRect(p.x - p.w / 2 + 4, p.y - p.h / 2 + 6, p.w, p.h, 10);
+    ctx.roundRect(-p.w / 2 + 4, -p.h / 2 + 5, p.w, p.h, 8);
     ctx.fill();
-    assets.drawSprite(ctx, p.sprite, p.x, p.y, p.w + 18, p.h + 18, 0);
     ctx.restore();
+
+    const drawSize = Math.max(p.w, p.h) + 18;
+    assets.drawSprite(ctx, p.sprite, p.x, p.y, drawSize, drawSize, p.angle || 0);
   }
 }
 
@@ -57,7 +40,7 @@ export function renderBushes(ctx, bushes, camera, assets) {
     ctx.arc(b.x + 4, b.y + 5, b.radius + 4, 0, Math.PI * 2);
     ctx.fill();
 
-    const drawn = assets.drawSprite(ctx, 'bush', b.x, b.y, b.radius * 2.6, b.radius * 2.6, 0);
+    const drawn = assets.drawSprite(ctx, 'bush', b.x, b.y, b.radius * 2.7, b.radius * 2.7, 0);
     if (!drawn) {
       ctx.fillStyle = '#2e7d32';
       ctx.beginPath();
@@ -71,41 +54,22 @@ export function renderBushes(ctx, bushes, camera, assets) {
 export function renderMarketStalls(ctx, stalls, camera, assets) {
   for (let i = 0; i < stalls.length; i++) {
     const s = stalls[i];
-    if (!camera.isVisible(s.x, s.y, 140)) continue;
+    if (!camera.isVisible(s.x, s.y, 150)) continue;
     ctx.save();
+    ctx.translate(s.x, s.y);
+    if (s.angle) ctx.rotate(s.angle);
     ctx.fillStyle = 'rgba(24, 14, 8, 0.28)';
     ctx.beginPath();
-    ctx.roundRect(s.x - s.w / 2 + 6, s.y - s.h / 2 + 8, s.w, s.h, 12);
+    ctx.roundRect(-s.w / 2 + 6, -s.h / 2 + 8, s.w, s.h, 10);
     ctx.fill();
+    ctx.restore();
 
-    const spriteName =
-      s.variant === 'masala'
-        ? 'stall_masala'
-        : s.variant === 'mithai'
-          ? 'stall_mithai'
-          : 'stall_sabzi';
-    const drawn = assets.drawSprite(ctx, spriteName, s.x, s.y, s.w + 26, s.h + 26, s.angle);
+    const spriteName = SHOP_SPRITES[s.variant] || 'shop_tambu';
+    const drawn = assets.drawSprite(ctx, spriteName, s.x, s.y, s.w + 26, s.w + 26, s.angle || 0);
     if (!drawn) {
-      ctx.fillStyle = s.variant === 'masala' ? '#00897b' : s.variant === 'mithai' ? '#ad1457' : '#d32f2f';
-      ctx.strokeStyle = '#3e2723';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h, 10);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = '#8d582c';
+      ctx.fillRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h);
     }
-    ctx.restore();
-  }
-}
-
-export function renderOverheadTorans(ctx, torans, camera, assets) {
-  for (let i = 0; i < torans.length; i++) {
-    const t = torans[i];
-    if (!camera.isVisible(t.x, t.y, 120)) continue;
-    ctx.save();
-    ctx.globalAlpha = 0.92;
-    assets.drawSprite(ctx, 'decor_toran', t.x, t.y, t.w, t.h, t.angle);
-    ctx.restore();
   }
 }
 

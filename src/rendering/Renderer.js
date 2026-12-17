@@ -54,6 +54,7 @@ export class Renderer {
     const vh = this.camera.viewHeight;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
+    ctx.imageSmoothingEnabled = false;
 
     ctx.fillStyle = '#4e7c31';
     ctx.fillRect(0, 0, vw, vh);

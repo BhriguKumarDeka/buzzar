@@ -1,6 +1,7 @@
 /**
- * Handcrafted static Indian Bazaar marketplace layout (1920x1280).
- * Separates visual bounds from collision bounds and includes small Indian bazaar props.
+ * Handcrafted chaotic rural Indian Haat Bazaar layout (1920x1280).
+ * Features 6 distinct rural shop types, organic crooked angles, fallen bicycles,
+ * brick piles, spilled matkas, bori sacks, charpais, and brick-bordered garden plots (kyaris).
  */
 
 export const MARKET_LAYOUT = {
@@ -9,113 +10,100 @@ export const MARKET_LAYOUT = {
   playerSpawn: { x: 960, y: 760 },
 
   roads: [
-    { x: 160, y: 560, w: 1600, h: 160, style: 'stone' },
-    { x: 200, y: 200, w: 1520, h: 120, style: 'dirt' },
-    { x: 200, y: 960, w: 1520, h: 120, style: 'dirt' },
-    { x: 880, y: 160, w: 160, h: 960, style: 'stone' },
-    { x: 240, y: 200, w: 120, h: 880, style: 'dirt' },
-    { x: 1560, y: 200, w: 120, h: 880, style: 'dirt' },
-    { x: 740, y: 460, w: 440, h: 360, style: 'plaza' }
+    { x: 150, y: 555, w: 1620, h: 170, style: 'packed_earth' },
+    { x: 190, y: 195, w: 1540, h: 130, style: 'mud' },
+    { x: 190, y: 955, w: 1540, h: 130, style: 'mud' },
+    { x: 875, y: 155, w: 170, h: 970, style: 'packed_earth' },
+    { x: 230, y: 195, w: 130, h: 890, style: 'mud' },
+    { x: 1560, y: 195, w: 130, h: 890, style: 'mud' },
+    { x: 735, y: 460, w: 450, h: 360, style: 'chowk' }
   ],
 
-  // Indian Bazaar shops: sabzi (fruits/veg), masala (spices/silk), mithai (jalebi/sweets)
+  // 6 distinct rural shop styles with organic crooked bazaar angles
   stalls: [
-    { id: 'stall_tl_1', variant: 'sabzi', x: 460, y: 370, w: 152, h: 96, angle: 0 },
-    { id: 'stall_tl_2', variant: 'masala', x: 460, y: 100, w: 152, h: 92, angle: 0 },
-    { id: 'stall_tr_1', variant: 'masala', x: 1310, y: 370, w: 152, h: 96, angle: 0 },
-    { id: 'stall_tr_2', variant: 'mithai', x: 1310, y: 100, w: 152, h: 92, angle: 0 },
-    { id: 'stall_bl_1', variant: 'mithai', x: 460, y: 800, w: 152, h: 96, angle: 0 },
-    { id: 'stall_bl_2', variant: 'sabzi', x: 460, y: 1096, w: 152, h: 92, angle: 0 },
-    { id: 'stall_br_1', variant: 'sabzi', x: 1310, y: 800, w: 152, h: 96, angle: 0 },
-    { id: 'stall_br_2', variant: 'masala', x: 1310, y: 1096, w: 152, h: 92, angle: 0 }
+    { id: 'stall_tl_1', variant: 'tambu', x: 465, y: 375, w: 156, h: 108, angle: -0.05 },
+    { id: 'stall_tl_2', variant: 'fruit', x: 470, y: 105, w: 154, h: 104, angle: 0.04 },
+    { id: 'stall_tr_1', variant: 'pottery', x: 1310, y: 375, w: 156, h: 108, angle: 0.06 },
+    { id: 'stall_tr_2', variant: 'spice', x: 1305, y: 105, w: 154, h: 104, angle: -0.04 },
+    { id: 'stall_bl_1', variant: 'cloth', x: 465, y: 805, w: 156, h: 108, angle: 0.05 },
+    { id: 'stall_bl_2', variant: 'mithai', x: 470, y: 1095, w: 154, h: 104, angle: -0.05 },
+    { id: 'stall_br_1', variant: 'fruit', x: 1315, y: 800, w: 156, h: 108, angle: -0.06 },
+    { id: 'stall_br_2', variant: 'tambu', x: 1310, y: 1095, w: 154, h: 104, angle: 0.04 }
   ],
 
   teaStall: {
     x: 960,
     y: 445,
-    w: 156,
-    h: 100
+    w: 160,
+    h: 108
   },
 
-  // Bori spice sacks & terracotta matka clusters
-  crates: [
-    { x: 645, y: 405, w: 58, h: 58 },
-    { x: 1215, y: 405, w: 58, h: 58 },
-    { x: 645, y: 830, w: 58, h: 58 },
-    { x: 1215, y: 830, w: 58, h: 58 },
-    { x: 165, y: 615, w: 56, h: 56 },
-    { x: 1700, y: 615, w: 56, h: 56 }
-  ],
+  // Chaotic rural market clutter (fallen bicycles, brick piles, spilled matkas, bori sacks, thelas, charpais, hay)
+  ruralProps: [
+    // Fallen bicycles sprawled along market edges & corners
+    { sprite: 'prop_bicycle', x: 690, y: 745, w: 74, h: 52, angle: 0.35, solid: true },
+    { sprite: 'prop_bicycle', x: 1215, y: 495, w: 74, h: 52, angle: -0.42, solid: true },
+    { sprite: 'prop_bicycle', x: 355, y: 525, w: 74, h: 52, angle: 0.18, solid: true },
 
-  // Small solid Indian market props (thela handcarts & woven charpai benches tucked beside stalls)
-  indianProps: [
-    { sprite: 'decor_thela', x: 695, y: 125, w: 96, h: 64, solid: true },
-    { sprite: 'decor_thela', x: 1125, y: 1135, w: 96, h: 64, solid: true },
-    { sprite: 'decor_charpai', x: 350, y: 125, w: 92, h: 52, solid: true },
-    { sprite: 'decor_charpai', x: 1470, y: 1135, w: 92, h: 52, solid: true },
-    { sprite: 'decor_pyau', x: 770, y: 492, w: 54, h: 54, solid: true },
-    { sprite: 'decor_pyau', x: 1150, y: 492, w: 54, h: 54, solid: true }
-  ],
+    // Red clay brick piles & masonry clutter
+    { sprite: 'prop_bricks', x: 765, y: 395, w: 64, h: 54, angle: 0.1, solid: true },
+    { sprite: 'prop_bricks', x: 1175, y: 845, w: 64, h: 54, angle: -0.25, solid: true },
+    { sprite: 'prop_bricks', x: 170, y: 635, w: 64, h: 54, angle: 0.4, solid: true },
 
-  // Non-blocking ground & overhead Indian bazaar accents (dhurrie rugs, rangolis, diyas, marigold torans)
-  groundDecals: [
-    { sprite: 'decor_dhurrie', x: 460, y: 458, w: 108, h: 62, angle: 0 },
-    { sprite: 'decor_dhurrie', x: 1310, y: 458, w: 108, h: 62, angle: 0 },
-    { sprite: 'decor_dhurrie', x: 460, y: 888, w: 108, h: 62, angle: 0 },
-    { sprite: 'decor_dhurrie', x: 1310, y: 888, w: 108, h: 62, angle: 0 },
-    { sprite: 'decor_rangoli', x: 460, y: 640, w: 72, h: 72, angle: 0 },
-    { sprite: 'decor_rangoli', x: 1460, y: 640, w: 72, h: 72, angle: 0 },
-    { sprite: 'decor_diya', x: 775, y: 790, w: 52, h: 52, angle: 0 },
-    { sprite: 'decor_diya', x: 1145, y: 790, w: 52, h: 52, angle: 0 },
-    { sprite: 'decor_diya', x: 845, y: 485, w: 46, h: 46, angle: 0 },
-    { sprite: 'decor_diya', x: 1075, y: 485, w: 46, h: 46, angle: 0 }
-  ],
+    // Spilled & upright earthen matka water pot clusters
+    { sprite: 'prop_matkas', x: 785, y: 515, w: 58, h: 56, angle: -0.15, solid: true },
+    { sprite: 'prop_matkas', x: 1135, y: 515, w: 58, h: 56, angle: 0.25, solid: true },
+    { sprite: 'prop_matkas', x: 1730, y: 565, w: 58, h: 56, angle: 0.1, solid: true },
 
-  // Festive overhead marigold toran buntings spanning bazaar gates
-  overheadTorans: [
-    { x: 960, y: 205, w: 164, h: 62, angle: 0 },
-    { x: 960, y: 1075, w: 164, h: 62, angle: 0 },
-    { x: 355, y: 640, w: 156, h: 62, angle: Math.PI / 2 },
-    { x: 1565, y: 640, w: 156, h: 62, angle: Math.PI / 2 }
+    // Bori grain sacks & hay/crate clutter
+    { sprite: 'prop_bori', x: 635, y: 405, w: 64, h: 56, angle: 0.2, solid: true },
+    { sprite: 'prop_bori', x: 1215, y: 395, w: 64, h: 56, angle: -0.15, solid: true },
+    { sprite: 'prop_hay_crate', x: 640, y: 830, w: 60, h: 54, angle: 0.15, solid: true },
+    { sprite: 'prop_hay_crate', x: 1470, y: 410, w: 60, h: 54, angle: -0.3, solid: true },
+
+    // Wooden pushcarts (thelas) & weathered charpai cots
+    { sprite: 'prop_thela', x: 695, y: 125, w: 96, h: 64, angle: -0.08, solid: true },
+    { sprite: 'prop_thela', x: 1075, y: 1125, w: 96, h: 64, angle: 0.06, solid: true },
+    { sprite: 'prop_charpai', x: 345, y: 125, w: 90, h: 52, angle: 0.05, solid: true },
+    { sprite: 'prop_charpai', x: 1475, y: 1140, w: 90, h: 52, angle: -0.07, solid: true }
   ],
 
   trees: [
-    { x: 110, y: 115, trunkRadius: 20, canopyRadius: 62 },
-    { x: 1810, y: 115, trunkRadius: 20, canopyRadius: 62 },
-    { x: 110, y: 1165, trunkRadius: 20, canopyRadius: 62 },
-    { x: 1810, y: 1165, trunkRadius: 20, canopyRadius: 62 },
-    { x: 750, y: 120, trunkRadius: 18, canopyRadius: 54 },
-    { x: 1170, y: 120, trunkRadius: 18, canopyRadius: 54 },
-    { x: 750, y: 1160, trunkRadius: 18, canopyRadius: 54 },
-    { x: 1170, y: 1160, trunkRadius: 18, canopyRadius: 54 },
-    { x: 115, y: 430, trunkRadius: 17, canopyRadius: 50 },
-    { x: 1805, y: 430, trunkRadius: 17, canopyRadius: 50 },
-    { x: 115, y: 850, trunkRadius: 17, canopyRadius: 50 },
-    { x: 1805, y: 850, trunkRadius: 17, canopyRadius: 50 }
+    { x: 110, y: 115, trunkRadius: 20, canopyRadius: 64 },
+    { x: 1810, y: 115, trunkRadius: 20, canopyRadius: 64 },
+    { x: 110, y: 1165, trunkRadius: 20, canopyRadius: 64 },
+    { x: 1810, y: 1165, trunkRadius: 20, canopyRadius: 64 },
+    { x: 750, y: 115, trunkRadius: 18, canopyRadius: 56 },
+    { x: 1170, y: 115, trunkRadius: 18, canopyRadius: 56 },
+    { x: 750, y: 1165, trunkRadius: 18, canopyRadius: 56 },
+    { x: 1170, y: 1165, trunkRadius: 18, canopyRadius: 56 },
+    { x: 115, y: 430, trunkRadius: 17, canopyRadius: 52 },
+    { x: 1805, y: 430, trunkRadius: 17, canopyRadius: 52 },
+    { x: 115, y: 850, trunkRadius: 17, canopyRadius: 52 },
+    { x: 1805, y: 850, trunkRadius: 17, canopyRadius: 52 }
   ],
 
   bushes: [
-    { x: 390, y: 505, radius: 22 },
+    { x: 390, y: 785, radius: 22 },
     { x: 1530, y: 505, radius: 22 },
-    { x: 390, y: 775, radius: 22 },
     { x: 1530, y: 775, radius: 22 },
-    { x: 825, y: 390, radius: 20 },
-    { x: 1095, y: 390, radius: 20 }
+    { x: 1095, y: 385, radius: 20 }
   ],
 
+  // Rural Garden Plots (Kyari flower beds) nestled into earthy/grassy market borders & planters
   flowers: [
-    { x: 300, y: 260 },
-    { x: 640, y: 260 },
-    { x: 1280, y: 260 },
-    { x: 1620, y: 260 },
+    { x: 295, y: 335 },
+    { x: 645, y: 325 },
+    { x: 1275, y: 325 },
+    { x: 1625, y: 335 },
     { x: 265, y: 640 },
-    { x: 755, y: 640 },
-    { x: 1165, y: 640 },
-    { x: 1655, y: 640 },
-    { x: 300, y: 1020 },
-    { x: 640, y: 1020 },
-    { x: 1280, y: 1020 },
-    { x: 1620, y: 1020 }
+    { x: 765, y: 640 },
+    { x: 1155, y: 640 },
+    { x: 1620, y: 640 },
+    { x: 295, y: 945 },
+    { x: 645, y: 955 },
+    { x: 1275, y: 955 },
+    { x: 1625, y: 945 }
   ],
 
   shopperSpawns: [

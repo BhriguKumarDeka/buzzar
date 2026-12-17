@@ -7,8 +7,9 @@
     "shoppers_dadaji.png": "./assets/shoppers_dadaji.png",
     "shoppers_baglady.png": "./assets/shoppers_baglady.png",
     "catchers.png": "./assets/catchers.png",
-    "stalls_indian.png": "./assets/stalls_indian.png",
-    "indian_decor.png": "./assets/indian_decor.png"
+    "rural_shops.png": "./assets/rural_shops.png",
+    "rural_props.png": "./assets/rural_props.png",
+    "garden_plots.png": "./assets/garden_plots.png"
   },
   "sprites": {
     "bee_fly_1": { "sheet": "bee.png", "x": 0, "y": 0, "w": 256, "h": 256 },
@@ -76,22 +77,27 @@
     "catcher_advanced_windup": { "sheet": "catchers.png", "x": 512, "y": 256, "w": 256, "h": 256 },
     "catcher_advanced_swipe": { "sheet": "catchers.png", "x": 768, "y": 256, "w": 256, "h": 256 },
 
-    "stall_sabzi": { "sheet": "stalls_indian.png", "x": 0, "y": 0, "w": 256, "h": 256 },
-    "stall_masala": { "sheet": "stalls_indian.png", "x": 256, "y": 0, "w": 256, "h": 256 },
-    "stall_mithai": { "sheet": "stalls_indian.png", "x": 512, "y": 0, "w": 256, "h": 256 },
-    "tea_stall": { "sheet": "stalls_indian.png", "x": 768, "y": 0, "w": 256, "h": 256 },
-    "tree": { "sheet": "stalls_indian.png", "x": 0, "y": 256, "w": 256, "h": 256 },
-    "bush": { "sheet": "stalls_indian.png", "x": 256, "y": 256, "w": 256, "h": 256 },
-    "flower_active": { "sheet": "stalls_indian.png", "x": 512, "y": 256, "w": 256, "h": 256 },
-    "flower_depleted": { "sheet": "stalls_indian.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+    "shop_tambu": { "sheet": "rural_shops.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "shop_fruit": { "sheet": "rural_shops.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "shop_pottery": { "sheet": "rural_shops.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "tea_stall": { "sheet": "rural_shops.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "shop_spice": { "sheet": "rural_shops.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "shop_cloth": { "sheet": "rural_shops.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "shop_mithai": { "sheet": "rural_shops.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "tree": { "sheet": "rural_shops.png", "x": 768, "y": 256, "w": 256, "h": 256 },
 
-    "crates": { "sheet": "indian_decor.png", "x": 0, "y": 0, "w": 256, "h": 256 },
-    "decor_thela": { "sheet": "indian_decor.png", "x": 256, "y": 0, "w": 256, "h": 256 },
-    "decor_diya": { "sheet": "indian_decor.png", "x": 512, "y": 0, "w": 256, "h": 256 },
-    "decor_rangoli": { "sheet": "indian_decor.png", "x": 768, "y": 0, "w": 256, "h": 256 },
-    "decor_charpai": { "sheet": "indian_decor.png", "x": 0, "y": 256, "w": 256, "h": 256 },
-    "decor_pyau": { "sheet": "indian_decor.png", "x": 256, "y": 256, "w": 256, "h": 256 },
-    "decor_toran": { "sheet": "indian_decor.png", "x": 512, "y": 256, "w": 256, "h": 256 },
-    "decor_dhurrie": { "sheet": "indian_decor.png", "x": 768, "y": 256, "w": 256, "h": 256 }
+    "prop_bicycle": { "sheet": "rural_props.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "prop_bricks": { "sheet": "rural_props.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "prop_matkas": { "sheet": "rural_props.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "prop_bori": { "sheet": "rural_props.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "prop_thela": { "sheet": "rural_props.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "prop_charpai": { "sheet": "rural_props.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "bush": { "sheet": "rural_props.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "prop_hay_crate": { "sheet": "rural_props.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "plot_active_a": { "sheet": "garden_plots.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "plot_depleted_a": { "sheet": "garden_plots.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "plot_active_b": { "sheet": "garden_plots.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "plot_depleted_b": { "sheet": "garden_plots.png", "x": 768, "y": 0, "w": 256, "h": 256 }
   }
 }

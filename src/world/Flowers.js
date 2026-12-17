@@ -1,7 +1,7 @@
 import { GAME_CONFIG } from '../config/GameConfig.js';
 
 /**
- * Represents a nectar flower point in the marketplace.
+ * Represents a rural brick-bordered Garden Plot (Kyari) nectar bed in the bazaar.
  */
 export class Flower {
   constructor(x, y, index, initiallyActive = true) {
@@ -13,6 +13,7 @@ export class Flower {
     this.active = initiallyActive;
     this.cooldownTimer = initiallyActive ? 0 : Math.random() * GAME_CONFIG.nectar.respawnTime;
     this.pulsePhase = Math.random() * Math.PI * 2;
+    this.variant = index % 2 === 0 ? 'a' : 'b';
   }
 
   deplete() {
@@ -21,7 +22,7 @@ export class Flower {
   }
 
   update(dt) {
-    this.pulsePhase += dt * 3.2;
+    this.pulsePhase += dt * 3.0;
     if (!this.active) {
       this.cooldownTimer -= dt;
       if (this.cooldownTimer <= 0) {
@@ -32,61 +33,39 @@ export class Flower {
   }
 
   render(ctx, assets) {
-    const bob = this.active ? Math.sin(this.pulsePhase) * 0.08 + 1 : 0.88;
-    const size = 56 * bob;
-
-    // Soft ground shadow
     ctx.save();
-    ctx.fillStyle = 'rgba(22, 18, 12, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(this.x + 2, this.y + 4, 22, 17, 0, 0, Math.PI * 2);
-    ctx.fill();
+
+    // Soft earthy shadow under brick garden bed
+    ctx.fillStyle = 'rgba(22, 14, 8, 0.24)';
+    ctx.fillRect(this.x - 42, this.y - 28, 86, 62);
+
+    const spriteName = this.active
+      ? `plot_active_${this.variant}`
+      : `plot_depleted_${this.variant}`;
+
+    const drawn = assets.drawSprite(ctx, spriteName, this.x, this.y, 92, 92, 0);
+    if (!drawn) {
+      ctx.fillStyle = '#8b3e24';
+      ctx.fillRect(this.x - 40, this.y - 28, 80, 56);
+      ctx.fillStyle = '#4e342e';
+      ctx.fillRect(this.x - 34, this.y - 22, 68, 44);
+    }
 
     if (this.active) {
-      // Inviting golden nectar aura
-      const glow = 0.28 + 0.14 * Math.sin(this.pulsePhase * 1.4);
-      ctx.fillStyle = `rgba(255, 224, 72, ${glow})`;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, 32, 0, Math.PI * 2);
-      ctx.fill();
+      // Subtle golden pollen shimmer over blooming garden bed
+      const glow = 0.2 + 0.14 * Math.sin(this.pulsePhase * 1.5);
+      ctx.strokeStyle = `rgba(255, 224, 96, ${glow + 0.25})`;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(this.x - 42, this.y - 31, 84, 62);
     } else {
-      // Cooldown ring indicator
-      const progress = 1 - this.cooldownTimer / GAME_CONFIG.nectar.respawnTime;
-      ctx.strokeStyle = 'rgba(255, 235, 130, 0.55)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(
-        this.x,
-        this.y,
-        24,
-        -Math.PI / 2,
-        -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, progress))
-      );
-      ctx.stroke();
+      // Regrowth progress bar along bottom edge of depleted soil bed
+      const progress = Math.max(0, Math.min(1, 1 - this.cooldownTimer / GAME_CONFIG.nectar.respawnTime));
+      ctx.fillStyle = 'rgba(24, 14, 8, 0.72)';
+      ctx.fillRect(this.x - 26, this.y + 24, 52, 6);
+      ctx.fillStyle = '#aed581';
+      ctx.fillRect(this.x - 25, this.y + 25, Math.round(50 * progress), 4);
     }
 
-    const spriteName = this.active ? 'flower_active' : 'flower_depleted';
-    const drawn = assets.drawSprite(ctx, spriteName, this.x, this.y, size, size, 0);
-    if (!drawn) {
-      // Crisp fallback vector flower
-      ctx.fillStyle = this.active ? '#ff4081' : '#7a846b';
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.arc(
-          this.x + Math.cos(a) * (this.active ? 11 : 7),
-          this.y + Math.sin(a) * (this.active ? 11 : 7),
-          this.active ? 8 : 5,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-      ctx.fillStyle = this.active ? '#ffeb3b' : '#555d47';
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, 8, 0, Math.PI * 2);
-      ctx.fill();
-    }
     ctx.restore();
   }
 }
