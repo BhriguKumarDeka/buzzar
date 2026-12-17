@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Buzz Chaos — Market Mayhem Arcade</title>
+    <title>Buzzar: A Buzzing Bazaar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,47 +14,70 @@
   </head>
   <body>
     <div id="game-container">
-      <canvas id="game-canvas" aria-label="Buzz Chaos Game Canvas"></canvas>
+      <canvas id="game-canvas" aria-label="Buzzar: A Buzzing Bazaar Game Canvas"></canvas>
 
       <!-- Gameplay HUD -->
       <div id="hud" class="hud hidden">
         <div class="hud-top">
-          <div class="hud-pill score-pill">
-            <span class="hud-label">SCORE</span>
-            <span id="hud-score" class="hud-value">0</span>
+          <!-- Left wooden plank bar: Bee medal + Score + Best -->
+          <div class="wood-bar hud-left-bar">
+            <img src="./assets/ui/bee_medal.svg" alt="" class="hud-bee-medal" />
+            <div class="hud-stat-group">
+              <img src="./assets/ui/honey_pot.svg" alt="" class="hud-icon" />
+              <div class="hud-stat-text">
+                <span class="hud-label">SCORE</span>
+                <span id="hud-score" class="hud-value">0</span>
+              </div>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat-group">
+              <img src="./assets/ui/star.svg" alt="" class="hud-icon" />
+              <div class="hud-stat-text">
+                <span class="hud-label">BEST</span>
+                <span id="hud-best" class="hud-value">0</span>
+              </div>
+            </div>
           </div>
 
-          <div id="hud-combo-box" class="hud-pill combo-pill">
-            <div class="combo-row">
-              <span class="hud-label">CHAOS</span>
-              <span id="hud-combo" class="hud-value combo-value">1x</span>
-            </div>
-            <div class="combo-bar-track">
-              <div id="hud-combo-bar" class="combo-bar-fill"></div>
+          <!-- Center/Right wooden plank bar: Lightning + Segmented Chaos Meter -->
+          <div id="hud-combo-box" class="wood-bar combo-bar-card">
+            <img src="./assets/ui/lightning.svg" alt="" class="hud-icon-sm" />
+            <div class="combo-meter-wrap">
+              <div class="combo-row">
+                <span class="hud-label">CHAOS</span>
+                <span id="hud-combo" class="hud-value combo-value">1x</span>
+              </div>
+              <div class="combo-bar-track">
+                <div id="hud-combo-bar" class="combo-bar-fill"></div>
+                <div class="combo-bar-segments"></div>
+              </div>
             </div>
           </div>
 
-          <div class="hud-right-group">
-            <div class="hud-pill best-pill">
-              <span class="hud-label">BEST</span>
-              <span id="hud-best" class="hud-value">0</span>
-            </div>
-            <button id="btn-pause" class="icon-btn" type="button" title="Pause (Esc)" aria-label="Pause Game">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
-                <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
-              </svg>
-            </button>
-          </div>
+          <!-- Parchment Icon Pause Button -->
+          <button id="btn-pause" class="parchment-icon-btn" type="button" title="Pause (Esc)" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+            </svg>
+          </button>
         </div>
 
+        <!-- Bottom wooden plank: Honeycomb Dash Orbs -->
         <div class="hud-bottom">
-          <div id="dash-panel" class="dash-panel">
+          <div id="dash-panel" class="wood-bar dash-panel">
+            <img src="./assets/ui/flower_icon.svg" alt="" class="hud-icon-sm" />
             <span class="dash-label">STING DASH</span>
             <div class="dash-pips" id="dash-pips">
-              <div class="dash-pip active" data-index="0"></div>
-              <div class="dash-pip active" data-index="1"></div>
-              <div class="dash-pip active" data-index="2"></div>
+              <div class="dash-pip active" data-index="0">
+                <img src="./assets/ui/honeycomb.svg" alt="" class="pip-img" />
+              </div>
+              <div class="dash-pip active" data-index="1">
+                <img src="./assets/ui/honeycomb.svg" alt="" class="pip-img" />
+              </div>
+              <div class="dash-pip active" data-index="2">
+                <img src="./assets/ui/honeycomb.svg" alt="" class="pip-img" />
+              </div>
             </div>
             <span id="nectar-hint" class="nectar-hint"></span>
           </div>
@@ -74,56 +97,74 @@
 
       <!-- Main Menu Overlay -->
       <div id="menu-screen" class="overlay-screen">
-        <div class="panel menu-panel">
-          <div class="logo-badge">
-            <span class="bee-emblem" aria-hidden="true">🐝</span>
-            <div>
-              <h1 class="game-title">BUZZ CHAOS</h1>
-              <p class="game-subtitle">Indian Bazaar Mayhem Arcade</p>
+        <div class="wood-frame menu-frame">
+          <div class="parchment-panel menu-panel">
+            <div class="ribbon-banner">
+              <span class="ribbon-title">BUZZAR</span>
             </div>
-          </div>
+            <div class="menu-header-row">
+              <img src="./assets/ui/bee_medal.svg" alt="" class="menu-bee-medal" />
+              <div>
+                <h1 class="game-title">Buzzar: A Buzzing Bazaar</h1>
+                <p class="game-subtitle">Sting shoppers, spill chai, and outfly the catchers!</p>
+              </div>
+            </div>
 
-          <div class="best-banner">
-            <span>BEST SCORE</span>
-            <strong id="menu-best-score">0</strong>
-          </div>
+            <div class="honey-wood-plaque">
+              <div class="plaque-left">
+                <img src="./assets/ui/honey_pot.svg" alt="" class="plaque-icon" />
+                <span>BEST SCORE</span>
+              </div>
+              <strong id="menu-best-score">0</strong>
+            </div>
 
-          <button id="btn-play" class="primary-btn" type="button">PLAY BAZAAR</button>
+            <button id="btn-play" class="honey-btn" type="button">
+              <span>PLAY BAZAAR</span>
+              <span class="btn-arrow">&#9654;</span>
+            </button>
 
-          <div class="instructions-grid">
-            <div class="instruction-item">
-              <span class="keycap">WASD / Arrows</span>
-              <span>Fly around the bazaar</span>
+            <div class="instructions-grid">
+              <div class="instruction-item">
+                <div class="keycap-group">
+                  <span class="keycap">W A S D</span>
+                  <span class="keycap-or">or</span>
+                  <span class="keycap">Arrows</span>
+                </div>
+                <span>Fly through the bazaar</span>
+              </div>
+              <div class="instruction-item">
+                <span class="keycap">Space</span>
+                <span>Sting shoppers &amp; trigger panic chains</span>
+              </div>
+              <div class="instruction-item">
+                <span class="keycap">Shift</span>
+                <span>Sting Dash through crowds</span>
+              </div>
+              <div class="instruction-item">
+                <div class="keycap-group">
+                  <img src="./assets/ui/flower_icon.svg" alt="" class="mini-ui-icon" />
+                  <span class="keycap">Nectar &amp; Chai</span>
+                </div>
+                <span>Flowers refill 3 dashes &bull; Hit Chai Tapri!</span>
+              </div>
             </div>
-            <div class="instruction-item">
-              <span class="keycap">Space</span>
-              <span>Sting shoppers &amp; start panic chains</span>
-            </div>
-            <div class="instruction-item">
-              <span class="keycap">Shift</span>
-              <span>Sting Dash through multiple shoppers</span>
-            </div>
-            <div class="instruction-item">
-              <span class="keycap">Flowers &amp; Chai</span>
-              <span>Flowers refill 3 dashes &bull; Hit Chai Tapri to spill!</span>
-            </div>
-          </div>
 
-          <div class="settings-card">
-            <div class="settings-header">AUDIO SETTINGS</div>
-            <div class="setting-row">
-              <label for="menu-volume">Master Volume</label>
-              <input id="menu-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
-            </div>
-            <div class="setting-toggles">
-              <label class="toggle-chip">
-                <input id="menu-sfx" type="checkbox" checked />
-                <span>Sound FX</span>
-              </label>
-              <label class="toggle-chip">
-                <input id="menu-music" type="checkbox" checked />
-                <span>Market Music</span>
-              </label>
+            <div class="settings-card">
+              <div class="settings-header">AUDIO SETTINGS</div>
+              <div class="setting-row">
+                <label for="menu-volume">Master Volume</label>
+                <input id="menu-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+              </div>
+              <div class="setting-toggles">
+                <label class="toggle-chip">
+                  <input id="menu-sfx" type="checkbox" checked />
+                  <span>Sound FX</span>
+                </label>
+                <label class="toggle-chip">
+                  <input id="menu-music" type="checkbox" checked />
+                  <span>Bazaar Music</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -131,28 +172,37 @@
 
       <!-- Pause Overlay -->
       <div id="pause-screen" class="overlay-screen hidden">
-        <div class="panel modal-panel">
-          <h2 class="modal-title">PAUSED</h2>
-          <div class="modal-actions">
-            <button id="btn-resume" class="primary-btn" type="button">RESUME</button>
-            <button id="btn-pause-restart" class="secondary-btn" type="button">RESTART RUN</button>
-            <button id="btn-pause-menu" class="ghost-btn" type="button">MAIN MENU</button>
-          </div>
-          <div class="settings-card">
-            <div class="settings-header">AUDIO SETTINGS</div>
-            <div class="setting-row">
-              <label for="pause-volume">Master Volume</label>
-              <input id="pause-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+        <div class="wood-frame modal-frame">
+          <div class="parchment-panel modal-panel">
+            <div class="ribbon-banner">
+              <span class="ribbon-title">PAUSED</span>
             </div>
-            <div class="setting-toggles">
-              <label class="toggle-chip">
-                <input id="pause-sfx" type="checkbox" checked />
-                <span>Sound FX</span>
-              </label>
-              <label class="toggle-chip">
-                <input id="pause-music" type="checkbox" checked />
-                <span>Market Music</span>
-              </label>
+
+            <div class="modal-actions">
+              <button id="btn-resume" class="honey-btn" type="button">
+                <span>RESUME</span>
+                <span class="btn-arrow">&#9654;</span>
+              </button>
+              <button id="btn-pause-restart" class="parchment-btn" type="button">RESTART RUN &#8635;</button>
+              <button id="btn-pause-menu" class="parchment-btn muted-btn" type="button">&#8592; MAIN MENU</button>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-header">AUDIO SETTINGS</div>
+              <div class="setting-row">
+                <label for="pause-volume">Master Volume</label>
+                <input id="pause-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+              </div>
+              <div class="setting-toggles">
+                <label class="toggle-chip">
+                  <input id="pause-sfx" type="checkbox" checked />
+                  <span>Sound FX</span>
+                </label>
+                <label class="toggle-chip">
+                  <input id="pause-music" type="checkbox" checked />
+                  <span>Bazaar Music</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -160,34 +210,44 @@
 
       <!-- Game Over Overlay -->
       <div id="gameover-screen" class="overlay-screen hidden">
-        <div class="panel modal-panel gameover-panel">
-          <div id="new-best-badge" class="new-best-badge hidden">NEW BEST SCORE!</div>
-          <h2 class="modal-title">NETTED!</h2>
-          <p class="gameover-tagline">The market catchers finally bagged you.</p>
-
-          <div class="score-summary-row">
-            <div class="summary-box">
-              <span>FINAL SCORE</span>
-              <strong id="go-final-score">0</strong>
+        <div class="wood-frame modal-frame">
+          <div class="parchment-panel modal-panel gameover-panel">
+            <div class="ribbon-banner">
+              <span class="ribbon-title">NETTED!</span>
             </div>
-            <div class="summary-box highlight">
-              <span>BEST SCORE</span>
-              <strong id="go-best-score">0</strong>
+
+            <div id="new-best-badge" class="new-best-badge hidden">NEW BAZAAR RECORD!</div>
+            <p class="gameover-tagline">The bazaar catchers finally bagged you!</p>
+
+            <div class="score-summary-row">
+              <div class="summary-box">
+                <img src="./assets/ui/honey_pot.svg" alt="" class="summary-icon" />
+                <span>FINAL SCORE</span>
+                <strong id="go-final-score">0</strong>
+              </div>
+              <div class="summary-box highlight">
+                <img src="./assets/ui/star.svg" alt="" class="summary-icon" />
+                <span>BEST SCORE</span>
+                <strong id="go-best-score">0</strong>
+              </div>
             </div>
-          </div>
 
-          <div class="stats-grid">
-            <div class="stat-cell"><span>Stings</span><strong id="stat-stings">0</strong></div>
-            <div class="stat-cell"><span>Dash Hits</span><strong id="stat-dash-hits">0</strong></div>
-            <div class="stat-cell"><span>Panics</span><strong id="stat-panics">0</strong></div>
-            <div class="stat-cell"><span>Max Combo</span><strong id="stat-max-combo">1x</strong></div>
-            <div class="stat-cell"><span>Tea Spills</span><strong id="stat-tea">0</strong></div>
-            <div class="stat-cell"><span>Time</span><strong id="stat-time">0s</strong></div>
-          </div>
+            <div class="stats-grid">
+              <div class="stat-cell"><span>Stings</span><strong id="stat-stings">0</strong></div>
+              <div class="stat-cell"><span>Dash Hits</span><strong id="stat-dash-hits">0</strong></div>
+              <div class="stat-cell"><span>Panics</span><strong id="stat-panics">0</strong></div>
+              <div class="stat-cell"><span>Max Chaos</span><strong id="stat-max-combo">1x</strong></div>
+              <div class="stat-cell"><span>Chai Spills</span><strong id="stat-tea">0</strong></div>
+              <div class="stat-cell"><span>Time</span><strong id="stat-time">0s</strong></div>
+            </div>
 
-          <div class="modal-actions">
-            <button id="btn-go-restart" class="primary-btn" type="button">BUZZ AGAIN</button>
-            <button id="btn-go-menu" class="ghost-btn" type="button">MAIN MENU</button>
+            <div class="modal-actions-row">
+              <button id="btn-go-menu" class="parchment-btn muted-btn" type="button">&#8592; MENU</button>
+              <button id="btn-go-restart" class="honey-btn" type="button">
+                <span>BUZZ AGAIN</span>
+                <span class="btn-arrow">&#9654;</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

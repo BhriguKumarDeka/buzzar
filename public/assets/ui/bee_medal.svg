@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <defs>
+    <radialGradient id="medalWood" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#f7e2be"/>
+      <stop offset="100%" stop-color="#d7b17c"/>
+    </radialGradient>
+  </defs>
+  <!-- Decorative leaves -->
+  <path d="M12 52 Q2 44 8 34 Q18 38 18 50 Z" fill="#63a83b" stroke="#241408" stroke-width="2.5"/>
+  <path d="M68 24 Q78 16 74 6 Q63 10 62 22 Z" fill="#7bc043" stroke="#241408" stroke-width="2.5"/>
+  <!-- Wooden & brass outer frame -->
+  <circle cx="40" cy="40" r="32" fill="#8b5530" stroke="#241408" stroke-width="4"/>
+  <circle cx="40" cy="40" r="26" fill="url(#medalWood)" stroke="#241408" stroke-width="3"/>
+  <!-- Cute smiling hand-inked bee portrait -->
+  <ellipse cx="34" cy="28" rx="9" ry="13" transform="rotate(-24 34 28)" fill="#d7f3ff" stroke="#241408" stroke-width="2.6" opacity="0.9"/>
+  <ellipse cx="48" cy="29" rx="8" ry="12" transform="rotate(24 48 29)" fill="#d7f3ff" stroke="#241408" stroke-width="2.6" opacity="0.9"/>
+  <ellipse cx="36" cy="45" rx="14" ry="11" fill="#ffc107" stroke="#241408" stroke-width="2.8"/>
+  <path d="M30 35 Q28 45 30 55 M37 35 Q35 45 37 55" stroke="#2b190c" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="49" cy="42" r="9.5" fill="#ffd54f" stroke="#241408" stroke-width="2.8"/>
+  <circle cx="52" cy="40" r="2" fill="#241408"/>
+  <circle cx="45" cy="40" r="1.8" fill="#241408"/>
+  <path d="M47 46 Q50 48.5 53 46" fill="none" stroke="#241408" stroke-width="2" stroke-linecap="round"/>
+  <path d="M46 33 Q44 26 40 25 M51 33 Q54 26 57 26" fill="none" stroke="#241408" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

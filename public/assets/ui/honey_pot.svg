@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="potBody" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffd54f"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="32" cy="39" rx="20" ry="18" fill="url(#potBody)" stroke="#241408" stroke-width="3.5"/>
+  <rect x="18" y="14" width="28" height="8" rx="4" fill="#d97706" stroke="#241408" stroke-width="3.5"/>
+  <!-- Dripping honey over rim -->
+  <path d="M18 22 Q22 33 26 23 Q30 38 34 24 Q39 30 46 22 Z" fill="#ffd54f" stroke="#241408" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="25" cy="38" rx="4" ry="7" transform="rotate(-18 25 38)" fill="rgba(255,255,255,0.4)"/>
+</svg>

@@ -1,15 +1,15 @@
-# Buzz Chaos
+# Buzzar: A Buzzing Bazaar
 
-A fast-paced 2D top-down arcade survival game built with **Vite**, **Vanilla JavaScript (ES Modules)**, **HTML5 Canvas 2D**, and the **Web Audio API**.
+A fast-paced 2D top-down Indian bazaar arcade survival game built with **Vite**, **Vanilla JavaScript (ES Modules)**, **HTML5 Canvas 2D**, and the **Web Audio API**.
 
 ## Gameplay
 
-Play as a mischievous bee causing mayhem in a lively outdoor marketplace:
+Play as a mischievous honeybee causing mayhem in a lively Indian bazaar:
 - **Sting (`Space`)** shoppers to score points and trigger chain-reaction panic waves.
 - **Sting Dash (`Shift`)** in your movement direction to strike multiple shoppers along your path.
-- **Collect Nectar** from blooming flowers around the market to replenish all 3 dash charges.
-- **Spill the Tea Stall** by dashing or stinging near it to create a slippery tea puddle that disrupts shoppers and Bee Catchers.
-- **Evade Bee Catchers** (Patrol & Interceptor archetypes) using readable net-windup telegraphs and quick movement.
+- **Collect Nectar** from blooming marigold/lotus flowers around the bazaar to replenish all 3 dash charges.
+- **Spill the Chai Tapri** by dashing or stinging near it from any side to create a slippery chai puddle that disrupts shoppers and Bee Catchers.
+- **Evade Bee Catchers** (Municipal Catcher & Elite Inspector Catcher) using readable net-windup telegraphs and quick movement.
 
 ## Controls
 

@@ -1,7 +1,7 @@
 {
-  "name": "buzz-chaos",
+  "name": "buzzar",
   "version": "1.0.0",
-  "description": "Buzz Chaos - 2D top-down arcade survival game in a lively outdoor marketplace",
+  "description": "Buzzar: A Buzzing Bazaar - 2D top-down Indian bazaar arcade survival game",
   "type": "module",
   "scripts": {
     "dev": "vite",
