@@ -1,11 +1,10 @@
 /**
- * Unified InputManager with input buffering for responsive Sting and Dash timing,
- * supporting keyboard and virtual touch/pointer inputs.
+ * Unified InputManager with input buffering for responsive Dash timing,
+ * mapping Space (and Shift) to Sting Dash across keyboard and touch.
  */
 export class InputManager {
   constructor() {
     this.keysDown = new Set();
-    this.stingBufferTimer = 0;
     this.dashBufferTimer = 0;
     this.pauseQueued = false;
     this.bufferWindow = 0.15;
@@ -36,9 +35,7 @@ export class InputManager {
     }
 
     if (!this.keysDown.has(code)) {
-      if (code === 'Space') {
-        this.stingBufferTimer = this.bufferWindow;
-      } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
+      if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
         this.dashBufferTimer = this.bufferWindow;
       } else if (code === 'Escape' || code === 'KeyP') {
         this.pauseQueued = true;
@@ -59,9 +56,6 @@ export class InputManager {
   }
 
   update(dt) {
-    if (this.stingBufferTimer > 0) {
-      this.stingBufferTimer = Math.max(0, this.stingBufferTimer - dt);
-    }
     if (this.dashBufferTimer > 0) {
       this.dashBufferTimer = Math.max(0, this.dashBufferTimer - dt);
     }
@@ -79,10 +73,6 @@ export class InputManager {
       this.virtualMove.y = 0;
       this.hasVirtualMove = false;
     }
-  }
-
-  triggerVirtualSting() {
-    this.stingBufferTimer = this.bufferWindow;
   }
 
   triggerVirtualDash() {
@@ -124,18 +114,8 @@ export class InputManager {
     return { x: this.lastMoveDir.x, y: this.lastMoveDir.y };
   }
 
-  hasBufferedSting() {
-    return this.stingBufferTimer > 0;
-  }
-
   hasBufferedDash() {
     return this.dashBufferTimer > 0;
-  }
-
-  consumeSting() {
-    const val = this.stingBufferTimer > 0;
-    this.stingBufferTimer = 0;
-    return val;
   }
 
   consumeDash() {
@@ -151,7 +131,6 @@ export class InputManager {
   }
 
   clearActionQueues() {
-    this.stingBufferTimer = 0;
     this.dashBufferTimer = 0;
     this.pauseQueued = false;
   }

@@ -6,7 +6,6 @@ export class TouchControls {
     this.root = document.getElementById('touch-controls');
     this.joystick = document.getElementById('touch-joystick');
     this.knob = document.getElementById('touch-knob');
-    this.stingBtn = document.getElementById('touch-sting');
     this.dashBtn = document.getElementById('touch-dash');
   }
 
@@ -63,11 +62,6 @@ export class TouchControls {
       }
     });
     this.joystick.addEventListener('touchcancel', resetStick);
-
-    this.stingBtn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      inputMgr.triggerVirtualSting();
-    });
 
     this.dashBtn.addEventListener('touchstart', (e) => {
       e.preventDefault();

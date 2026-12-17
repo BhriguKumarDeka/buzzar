@@ -123,7 +123,7 @@ export class Game {
     this.eventBus.on(EVENTS.STING_PERFORMED, () => this.audio.playSting(false));
     this.eventBus.on(EVENTS.SHOPPER_STUNG, ({ viaDash }) => {
       if (!viaDash) {
-        this.audio.playSting(true);
+        this.audio.playSting(true, this.scoring.combo);
         this.renderer.triggerImpactFlash('255, 235, 59', 0.16, 4.2);
       }
       this.audio.playShopperReaction();

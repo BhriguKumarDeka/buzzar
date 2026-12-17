@@ -1,5 +1,6 @@
 /**
- * Synchronizes audio settings controls across Main Menu and Pause screens.
+ * Synchronizes audio settings controls across Main Menu and Pause screens
+ * using custom styled toggle chips (no native browser blue checkboxes).
  */
 export class Settings {
   constructor() {
@@ -37,7 +38,23 @@ export class Settings {
 
   sync(settings) {
     for (const el of this.volumeInputs) el.value = String(settings.masterVolume);
-    for (const el of this.sfxInputs) el.checked = Boolean(settings.sfxEnabled);
-    for (const el of this.musicInputs) el.checked = Boolean(settings.musicEnabled);
+    for (const el of this.sfxInputs) {
+      el.checked = Boolean(settings.sfxEnabled);
+      this.syncChipUI(el, settings.sfxEnabled);
+    }
+    for (const el of this.musicInputs) {
+      el.checked = Boolean(settings.musicEnabled);
+      this.syncChipUI(el, settings.musicEnabled);
+    }
+  }
+
+  syncChipUI(inputEl, isOn) {
+    const chip = inputEl.closest('.toggle-chip');
+    if (!chip) return;
+    chip.classList.toggle('is-on', Boolean(isOn));
+    const badge = chip.querySelector('.toggle-state');
+    if (badge) {
+      badge.textContent = isOn ? 'ON' : 'OFF';
+    }
   }
 }

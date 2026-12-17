@@ -206,10 +206,11 @@ export class AudioManager {
     src.stop(now + duration + 0.02);
   }
 
-  playSting(hit = false) {
-    this.playTone(940, 320, 0.09, 'triangle', 0.22);
+  playSting(hit = false, combo = 1) {
+    const base = Math.min(1100, 460 + combo * 52);
+    this.playTone(base, base * 1.6, 0.1, 'triangle', 0.2);
     if (hit) {
-      this.playTone(540, 880, 0.12, 'square', 0.15, 0.02);
+      this.playTone(base * 1.15, base * 1.9, 0.12, 'square', 0.12, 0.02);
     }
   }
 

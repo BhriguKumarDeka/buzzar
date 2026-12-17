@@ -580,15 +580,59 @@ img,
 
 .toggle-chip {
   flex: 1;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   background: transparent url('/assets/ui/keycap_tile.png') center / 100% 100% no-repeat;
-  padding: 7px 10px 10px;
+  padding: 8px 12px 11px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--muted-ink);
   cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.toggle-chip:hover {
+  transform: translateY(-1px);
+}
+
+.toggle-chip input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.toggle-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  background: #a1887f;
+  flex-shrink: 0;
+}
+
+.toggle-chip.is-on {
+  color: var(--ink);
+}
+
+.toggle-chip.is-on .toggle-dot {
+  background: #6ab042;
+}
+
+.toggle-state {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border: 2px solid var(--ink);
+  background: #d7ccc8;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.toggle-chip.is-on .toggle-state {
+  background: #ffd257;
 }
 
 /* ==================== PAUSE & GAME OVER ==================== */

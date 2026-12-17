@@ -1,5 +1,16 @@
 import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
 
+const BAZAAR_YELPS = [
+  'MY MANGOES!',
+  'MY CHAI!!',
+  'BZZZ OFF!',
+  'ARRE BABA!',
+  'MY JALEBIS!',
+  'NOT THE FACE!',
+  'BACHAAO!',
+  'BIG BEE!!'
+];
+
 /**
  * Tracks run score, combo multiplier, combo decay timer, and run summary stats.
  */
@@ -39,7 +50,11 @@ export class ScoringSystem {
 
       this.incrementCombo();
       const awarded = this.addPoints(base + archetypeBonus + multiBonus);
-      const label = viaDash && hitCount > 1 ? `+${awarded} (${hitCount}x DASH!)` : `+${awarded}`;
+      const yelp = BAZAAR_YELPS[Math.floor(Math.random() * BAZAAR_YELPS.length)];
+      const label =
+        viaDash && hitCount > 1
+          ? `${hitCount}x DASH! +${awarded}`
+          : `${yelp} +${awarded}`;
       const color = viaDash ? '#ffab40' : '#ffeb3b';
       this.effects.spawnPopup(x, y - 24, label, color, viaDash ? 1.15 : 1.0);
     });

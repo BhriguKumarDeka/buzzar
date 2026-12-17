@@ -1,8 +1,8 @@
 import { EVENTS } from '../config/GameConfig.js';
-import { BEE_STATES } from '../entities/Bee.js';
 
 /**
  * Manages interactive environmental objects: Chai Tapri spills & Chai Puddle hazards.
+ * Triggers automatically on dashing through or flying directly into the Chai Tapri.
  */
 export class EnvironmentSystem {
   constructor(eventBus) {
@@ -12,18 +12,14 @@ export class EnvironmentSystem {
   update(player, market, shoppers, catchers, effects, camera) {
     const teaStall = market.teaStall;
 
-    const canDashTrigger = player.isDashingActive() && !player.dashTriggeredTea;
-    const canStingTrigger = player.state === BEE_STATES.STINGING && !player.teaStingApplied;
-
     if (
-      (canDashTrigger || canStingTrigger) &&
+      player.canAct() &&
       teaStall.canTrigger() &&
+      !player.dashTriggeredTea &&
       teaStall.isWithinTriggerRange(player.x, player.y)
     ) {
-      if (canDashTrigger) {
+      if (player.isDashingActive()) {
         player.dashTriggeredTea = true;
-      } else {
-        player.teaStingApplied = true;
       }
       const puddle = teaStall.trigger();
       if (puddle) {

@@ -39,8 +39,6 @@ export class Bee {
 
     this.stingCooldownTimer = 0;
     this.stingTimer = 0;
-    this.stingHitApplied = false;
-    this.teaStingApplied = false;
 
     this.dashTimer = 0;
     this.dashDirX = 1;
@@ -66,8 +64,6 @@ export class Bee {
     this.dashCharges = GAME_CONFIG.player.maxDashCharges;
     this.stingCooldownTimer = 0;
     this.stingTimer = 0;
-    this.stingHitApplied = false;
-    this.teaStingApplied = false;
     this.dashTimer = 0;
     this.dashHitShoppers.clear();
     this.dashHitCount = 0;
@@ -112,16 +108,21 @@ export class Bee {
     });
   }
 
-  tryStartSting() {
-    if (!this.canInitiateAction()) return false;
+  triggerContactSting(targetX, targetY) {
+    if (!this.canAct()) return false;
     if (this.stingCooldownTimer > 0) return false;
 
     this.state = BEE_STATES.STINGING;
     this.stingTimer = GAME_CONFIG.player.stingDuration;
     this.stingCooldownTimer = GAME_CONFIG.player.stingCooldown;
-    this.stingHitApplied = false;
-    this.teaStingApplied = false;
-    this.eventBus.emit(EVENTS.STING_PERFORMED, { x: this.x, y: this.y, angle: this.angle });
+
+    // Snappy arcade recoil bounce away from stung shopper (from original inception)
+    const dx = this.x - targetX;
+    const dy = this.y - targetY;
+    const dist = Math.hypot(dx, dy) || 1;
+    this.vx = (dx / dist) * 215;
+    this.vy = (dy / dist) * 215;
+    this.angle = Math.atan2(targetY - this.y, targetX - this.x);
     return true;
   }
 
@@ -199,18 +200,12 @@ export class Bee {
       return;
     }
 
-    // Consume buffered inputs ONLY when bee is ready to initiate an action
-    if (this.canInitiateAction()) {
-      if (inputMgr.hasBufferedDash() && this.dashCharges > 0) {
-        const dx = move.active ? move.x : facing.x;
-        const dy = move.active ? move.y : facing.y;
-        if (this.tryStartDash(dx, dy)) {
-          inputMgr.consumeDash();
-        }
-      } else if (inputMgr.hasBufferedSting() && this.stingCooldownTimer <= 0) {
-        if (this.tryStartSting()) {
-          inputMgr.consumeSting();
-        }
+    // Consume buffered Dash (Space / Shift) when bee is ready
+    if (this.canInitiateAction() && inputMgr.hasBufferedDash() && this.dashCharges > 0) {
+      const dx = move.active ? move.x : facing.x;
+      const dy = move.active ? move.y : facing.y;
+      if (this.tryStartDash(dx, dy)) {
+        inputMgr.consumeDash();
       }
     }
 
