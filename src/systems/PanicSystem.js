@@ -17,7 +17,7 @@ export class PanicSystem {
 
   update(dt, shoppers, effects) {
     // Schedule panic spread from newly panicked/stung shoppers
-    const detectSq = GAME_CONFIG.panic.detectionRadius ** 2;
+    const baseDetect = GAME_CONFIG.panic.detectionRadius;
 
     for (let i = 0; i < shoppers.length; i++) {
       const src = shoppers[i];
@@ -27,6 +27,8 @@ export class PanicSystem {
         src.panicChainDepth < GAME_CONFIG.panic.maxChainDepth
       ) {
         src.panicPropagated = true;
+        const detectRadius = baseDetect + (src.cfg.panicWaveBonus || 0);
+        const detectSq = detectRadius * detectRadius;
         for (let j = 0; j < shoppers.length; j++) {
           if (i === j) continue;
           const target = shoppers[j];

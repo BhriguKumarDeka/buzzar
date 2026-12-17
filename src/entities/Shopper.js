@@ -52,6 +52,12 @@ export class Shopper {
     this.escapeTimer = 0;
     this.escapeDirX = 0;
     this.escapeDirY = 0;
+
+    // Dadaji newspaper swat state
+    this.swatState = 'NONE';
+    this.swatTimer = 0;
+    this.swatCooldown = 0;
+    this.swatHitEvaluated = false;
   }
 
   pickNewWanderTarget(originX = this.x, originY = this.y) {
@@ -71,6 +77,8 @@ export class Shopper {
   sting(sourceX, sourceY) {
     this.state = SHOPPER_STATES.STUNG;
     this.stateTimer = GAME_CONFIG.panic.stungDuration;
+    this.swatState = 'NONE';
+    this.swatTimer = 0;
     this.panicSourceX = sourceX;
     this.panicSourceY = sourceY;
     this.panicChainDepth = 0;
@@ -106,6 +114,8 @@ export class Shopper {
   triggerSlip() {
     if (this.slipTimer > 0) return false;
     this.slipTimer = GAME_CONFIG.teaStall.shopperSlipDuration;
+    this.swatState = 'NONE';
+    this.swatTimer = 0;
     const spin = Math.random() * Math.PI * 2;
     this.vx = Math.cos(spin) * 195;
     this.vy = Math.sin(spin) * 195;
@@ -170,6 +180,15 @@ export class Shopper {
     }
   }
 
+  getSwatHitbox() {
+    const reach = this.cfg.swatReach || 30;
+    return {
+      x: this.x + Math.cos(this.angle) * reach,
+      y: this.y + Math.sin(this.angle) * reach,
+      radius: this.cfg.swatRange || 54
+    };
+  }
+
   update(dt, player, obstacles) {
     this.animTime += dt;
     this.prevX = this.x;
@@ -184,6 +203,9 @@ export class Shopper {
     if (this.escapeTimer > 0) {
       this.escapeTimer = Math.max(0, this.escapeTimer - dt);
     }
+    if (this.swatCooldown > 0) {
+      this.swatCooldown = Math.max(0, this.swatCooldown - dt);
+    }
 
     if (this.slipTimer > 0) {
       this.slipTimer = Math.max(0, this.slipTimer - dt);
@@ -193,6 +215,52 @@ export class Shopper {
       this.x += this.vx * dt;
       this.y += this.vy * dt;
       return;
+    }
+
+    // Dadaji newspaper swat sequence
+    if (this.cfg.canSwat && this.state !== SHOPPER_STATES.STUNG) {
+      if (this.swatState === 'WINDUP') {
+        this.swatTimer -= dt;
+        this.vx *= Math.exp(-10 * dt);
+        this.vy *= Math.exp(-10 * dt);
+        const targetAngle = Math.atan2(player.y - this.y, player.x - this.x);
+        let diff = targetAngle - this.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.angle += diff * Math.min(1, dt * 10);
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        if (this.swatTimer <= 0) {
+          this.swatState = 'STRIKE';
+          this.swatTimer = this.cfg.swatDuration;
+          this.swatHitEvaluated = false;
+        }
+        return;
+      }
+      if (this.swatState === 'STRIKE') {
+        this.swatTimer -= dt;
+        this.x += Math.cos(this.angle) * 70 * dt;
+        this.y += Math.sin(this.angle) * 70 * dt;
+        if (this.swatTimer <= 0) {
+          this.swatState = 'NONE';
+          this.swatCooldown = this.cfg.swatCooldown;
+        }
+        return;
+      }
+      if (
+        this.swatCooldown <= 0 &&
+        player &&
+        typeof player.canAct === 'function' &&
+        player.canAct()
+      ) {
+        const distBee = Math.hypot(player.x - this.x, player.y - this.y);
+        if (distBee <= this.cfg.swatDetectRadius) {
+          this.swatState = 'WINDUP';
+          this.swatTimer = this.cfg.swatWindup;
+          this.swatHitEvaluated = false;
+          return;
+        }
+      }
     }
 
     let desiredVx = 0;
@@ -343,13 +411,39 @@ export class Shopper {
   render(ctx, assets, animator) {
     ctx.save();
 
+    if (this.swatState === 'WINDUP' || this.swatState === 'STRIKE') {
+      const hb = this.getSwatHitbox();
+      const prog =
+        this.swatState === 'WINDUP' ? 1 - this.swatTimer / this.cfg.swatWindup : 1;
+      ctx.fillStyle =
+        this.swatState === 'STRIKE'
+          ? 'rgba(255, 152, 0, 0.36)'
+          : `rgba(255, 193, 7, ${0.16 + prog * 0.18})`;
+      ctx.beginPath();
+      ctx.arc(hb.x, hb.y, hb.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = this.swatState === 'STRIKE' ? '#ffeb3b' : '#ff9800';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(hb.x, hb.y, hb.radius * Math.max(0.25, prog), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.fillStyle = 'rgba(20, 14, 8, 0.24)';
     ctx.beginPath();
     ctx.ellipse(this.x + 2, this.y + 4, this.radius * 0.95, this.radius * 0.78, 0, 0, Math.PI * 2);
     ctx.fill();
 
     const spriteKey = animator.getShopperSprite(this);
-    const size = this.archetypeKey === 'heavy' ? 68 : this.archetypeKey === 'sprinter' ? 56 : 58;
+    const size =
+      this.archetypeKey === 'heavy'
+        ? 68
+        : this.archetypeKey === 'baglady' || this.archetypeKey === 'dadaji'
+          ? 64
+          : this.archetypeKey === 'sprinter'
+            ? 56
+            : 58;
     const bounce = this.state === SHOPPER_STATES.PANIC ? Math.sin(this.animTime * 16) * 1.8 : 0;
 
     const drawn = assets.drawSprite(ctx, spriteKey, this.x, this.y + bounce, size, size, this.angle);
@@ -365,7 +459,9 @@ export class Shopper {
       ctx.fill();
     }
 
-    if (this.slipTimer > 0) {
+    if (this.swatState === 'WINDUP') {
+      this.drawStatusPill(ctx, 'SHOO!', '#ff9800');
+    } else if (this.slipTimer > 0) {
       this.drawStatusPill(ctx, 'SLIP!', '#ffb300');
     } else if (this.state === SHOPPER_STATES.STUNG) {
       this.drawStatusPill(ctx, 'OUCH!', '#ff5252');

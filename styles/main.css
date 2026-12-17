@@ -1,16 +1,6 @@
 :root {
   --ink: #241408;
-  --wood-light: #9e653b;
-  --wood-mid: #7d4b29;
-  --wood-dark: #543018;
-  --parchment-light: #f7ead1;
-  --parchment-mid: #ebd2aa;
   --parchment-edge: #caa574;
-  --honey-top: #ffd257;
-  --honey-mid: #f7a824;
-  --honey-deep: #d97818;
-  --honey-pressed: #c25522;
-  --leaf: #5da639;
   --muted-ink: #6a4a30;
 }
 
@@ -50,7 +40,7 @@ body {
   display: none !important;
 }
 
-/* ==================== WOODEN HUD BARS ==================== */
+/* ==================== PNG WOODEN HUD BARS ==================== */
 .hud {
   position: absolute;
   inset: 0;
@@ -70,28 +60,25 @@ body {
 }
 
 .wood-bar {
-  background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 55%, var(--wood-dark) 100%);
-  border: 3.5px solid var(--ink);
-  border-radius: 18px;
-  box-shadow:
-    0 5px 0 rgba(20, 10, 4, 0.55),
-    inset 0 2px 0 rgba(255, 224, 178, 0.3),
-    inset 0 -3px 0 rgba(36, 20, 8, 0.45);
+  background-image: url('/assets/ui/hud_plank.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   color: #fff6e0;
   display: flex;
   align-items: center;
+  filter: drop-shadow(0 4px 6px rgba(20, 10, 4, 0.45));
 }
 
 .hud-left-bar {
-  padding: 6px 18px 6px 8px;
+  padding: 11px 24px 11px 12px;
   gap: 14px;
   position: relative;
 }
 
 .hud-bee-medal {
-  width: 52px;
-  height: 52px;
-  margin: -10px 0 -10px -12px;
+  width: 54px;
+  height: 54px;
+  margin: -12px 0 -12px -12px;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4));
 }
 
@@ -104,13 +91,11 @@ body {
 .hud-icon {
   width: 30px;
   height: 30px;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
 }
 
 .hud-icon-sm {
   width: 26px;
   height: 26px;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
 }
 
 .hud-stat-text {
@@ -127,7 +112,7 @@ body {
 }
 
 .hud-value {
-  font-size: 22px;
+  font-size: 21px;
   line-height: 1.08;
   font-weight: 700;
   text-shadow: 0 2px 0 var(--ink);
@@ -135,14 +120,14 @@ body {
 
 .hud-divider {
   width: 2px;
-  height: 28px;
+  height: 26px;
   background: rgba(36, 20, 8, 0.45);
   box-shadow: 1px 0 0 rgba(255, 224, 178, 0.16);
 }
 
 .hud-timer-bar {
-  padding: 6px 14px;
-  gap: 8px;
+  padding: 11px 20px;
+  gap: 9px;
   margin-left: auto;
 }
 
@@ -152,16 +137,13 @@ body {
 }
 
 .combo-bar-card {
-  padding: 7px 14px;
+  padding: 11px 20px;
   gap: 10px;
-  min-width: 195px;
+  min-width: 205px;
 }
 
 .combo-bar-card.active-combo {
-  box-shadow:
-    0 5px 0 rgba(20, 10, 4, 0.55),
-    0 0 16px rgba(255, 208, 72, 0.45),
-    inset 0 2px 0 rgba(255, 224, 178, 0.4);
+  filter: drop-shadow(0 0 12px rgba(255, 208, 72, 0.65));
 }
 
 .combo-meter-wrap {
@@ -213,35 +195,30 @@ body {
   pointer-events: none;
 }
 
-/* Parchment Square Icon Button */
+/* PNG Square Parchment Icon Button */
 .parchment-icon-btn {
   pointer-events: auto;
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
-  border: 3.5px solid var(--ink);
-  background: linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
+  width: 52px;
+  height: 52px;
+  border: none;
+  background: transparent url('/assets/ui/btn_icon_parchment.png') center / 100% 100% no-repeat;
   color: var(--ink);
   display: grid;
   place-items: center;
+  padding-bottom: 3px;
   cursor: pointer;
-  box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 2px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 0.08s ease, background 0.12s ease;
+  transition: transform 0.08s ease;
 }
 
 .parchment-icon-btn:hover {
-  background: linear-gradient(180deg, #fff5df 0%, #f3dfc1 100%);
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(1.03);
 }
 
 .parchment-icon-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--ink);
 }
 
-/* Bottom Dash Bar */
+/* Bottom PNG Wooden Plank Dash Bar */
 .hud-bottom {
   display: flex;
   justify-content: center;
@@ -249,9 +226,8 @@ body {
 }
 
 .dash-panel {
-  padding: 8px 18px;
+  padding: 12px 26px;
   gap: 12px;
-  border-radius: 999px;
 }
 
 .dash-panel.refill-flash {
@@ -259,17 +235,9 @@ body {
 }
 
 @keyframes refillPulse {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 5px 0 rgba(20, 10, 4, 0.55);
-  }
-  50% {
-    transform: scale(1.07);
-    box-shadow: 0 0 24px rgba(255, 213, 79, 0.95);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+  100% { transform: scale(1); }
 }
 
 .dash-label {
@@ -316,7 +284,7 @@ body {
   text-shadow: 0 1px 0 var(--ink);
 }
 
-/* ==================== OVERLAY FRAMES & PARCHMENT DIALOGS ==================== */
+/* ==================== PNG OVERLAY FRAMES & PARCHMENT DIALOGS ==================== */
 .overlay-screen {
   position: absolute;
   inset: 0;
@@ -330,57 +298,22 @@ body {
 
 .wood-frame {
   position: relative;
-  background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 50%, var(--wood-dark) 100%);
-  border: 4px solid var(--ink);
-  border-radius: 26px;
-  padding: 13px;
+  background: transparent url('/assets/ui/panel_frame.png') center / 100% 100% no-repeat;
+  padding: 36px 34px 30px;
   width: 100%;
-  box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.55),
-    inset 0 2px 0 rgba(255, 224, 178, 0.35);
-}
-
-/* Sprouting leaf accents on wooden frame corners */
-.wood-frame::before,
-.wood-frame::after {
-  content: '';
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  background: radial-gradient(circle at 35% 35%, #8ce051 0%, var(--leaf) 65%, #376e20 100%);
-  border: 3px solid var(--ink);
-  border-radius: 2px 22px 2px 22px;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.wood-frame::before {
-  top: -10px;
-  left: -8px;
-  transform: rotate(-18deg);
-}
-
-.wood-frame::after {
-  bottom: -10px;
-  right: -8px;
-  transform: rotate(155deg);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
 }
 
 .menu-frame {
-  max-width: 530px;
+  max-width: 540px;
 }
 
 .modal-frame {
-  max-width: 440px;
+  max-width: 450px;
 }
 
 .parchment-panel {
   position: relative;
-  background: linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
-  border: 3.5px solid var(--ink);
-  border-radius: 18px;
-  padding: 34px 24px 22px;
-  box-shadow: inset 0 0 22px rgba(176, 126, 68, 0.25);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -390,17 +323,18 @@ body {
   text-align: center;
 }
 
-/* Folded Ribbon Banner at top of dialog */
+/* PNG Ribbon Banner */
 .ribbon-banner {
   position: absolute;
-  top: -26px;
+  top: -54px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #f6b547 0%, #da8222 100%);
-  border: 3.5px solid var(--ink);
-  border-radius: 12px;
-  padding: 5px 28px;
-  box-shadow: 0 5px 0 var(--ink);
+  width: 240px;
+  height: 54px;
+  background: transparent url('/assets/ui/ribbon_banner.png') center / 100% 100% no-repeat;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4px;
   z-index: 3;
 }
 
@@ -412,21 +346,13 @@ body {
   text-shadow: 0 1.5px 0 rgba(255, 240, 190, 0.65);
 }
 
-.menu-header-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.menu-bee-medal {
-  width: 68px;
-  height: 68px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+.menu-title-block {
+  text-align: center;
+  padding-top: 6px;
 }
 
 .game-title {
-  font-size: 25px;
+  font-size: 27px;
   line-height: 1.1;
   color: var(--ink);
 }
@@ -435,22 +361,17 @@ body {
   font-size: 13.5px;
   color: var(--muted-ink);
   font-weight: 600;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
-/* Dripping Honey + Timber Best Score Plaque */
+/* PNG Dripping Honey + Timber Best Score Plaque */
 .honey-wood-plaque {
-  position: relative;
-  background: linear-gradient(180deg, #8b542f 0%, #5c3318 100%);
-  border: 3px solid var(--ink);
-  border-top: 6px solid #ffbe3b;
-  border-radius: 14px;
-  padding: 10px 16px;
+  background: transparent url('/assets/ui/plaque_honey_wood.png') center / 100% 100% no-repeat;
+  padding: 15px 20px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: #fff6e0;
-  box-shadow: inset 0 3px 0 rgba(255, 213, 79, 0.65);
 }
 
 .plaque-left {
@@ -473,72 +394,62 @@ body {
   text-shadow: 0 2px 0 var(--ink);
 }
 
-/* ==================== BUTTONS (Reference States: Default / Hover / Pressed) ==================== */
+/* ==================== PNG SPRITE BUTTONS (Default / Hover / Pressed) ==================== */
 .honey-btn,
 .parchment-btn {
   font-family: inherit;
   font-size: 18px;
   font-weight: 700;
-  padding: 12px 20px;
-  border-radius: 14px;
-  border: 3.5px solid var(--ink);
+  height: 54px;
+  padding: 0 20px 3px;
+  border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  background-color: transparent;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition: transform 0.08s ease;
 }
 
 .honey-btn {
-  background: linear-gradient(180deg, var(--honey-top) 0%, var(--honey-mid) 65%, var(--honey-deep) 100%);
+  background-image: url('/assets/ui/btn_honey_default.png');
   color: var(--ink);
-  box-shadow:
-    0 5px 0 var(--ink),
-    inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 
 .honey-btn:hover {
-  background: linear-gradient(180deg, #ffe27a 0%, #ffbe3b 65%, #e68a1e 100%);
+  background-image: url('/assets/ui/btn_honey_hover.png');
   transform: translateY(-1px);
 }
 
 .honey-btn:active {
-  background: linear-gradient(180deg, #e0762a 0%, var(--honey-pressed) 100%);
+  background-image: url('/assets/ui/btn_honey_pressed.png');
   color: #fff6e0;
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--ink);
-}
-
-.btn-arrow {
-  font-size: 15px;
+  transform: translateY(2px);
 }
 
 .parchment-btn {
-  background: linear-gradient(180deg, #f5e4c8 0%, #dfc094 100%);
+  background-image: url('/assets/ui/btn_parchment_default.png');
   color: var(--ink);
-  box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 2px 0 rgba(255, 255, 255, 0.5);
 }
 
 .parchment-btn:hover {
-  background: linear-gradient(180deg, #fff1d9 0%, #ead0aa 100%);
+  background-image: url('/assets/ui/btn_parchment_hover.png');
   transform: translateY(-1px);
 }
 
 .parchment-btn:active {
-  background: linear-gradient(180deg, #b88450 0%, #8f5c32 100%);
+  background-image: url('/assets/ui/btn_parchment_pressed.png');
   color: #fff6e0;
   transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--ink);
 }
 
 .muted-btn {
   color: var(--muted-ink);
 }
 
-/* ==================== INSTRUCTIONS & KEYCAPS ==================== */
+/* ==================== INSTRUCTIONS & PNG KEYCAPS ==================== */
 .instructions-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -571,14 +482,11 @@ body {
 .keycap {
   display: inline-block;
   align-self: flex-start;
-  background: linear-gradient(180deg, #fbf0da 0%, #e7cca2 100%);
-  border: 2px solid var(--ink);
-  border-radius: 7px;
-  padding: 2px 7px;
+  background: transparent url('/assets/ui/keycap_tile.png') center / 100% 100% no-repeat;
+  padding: 4px 10px 6px;
   font-size: 11px;
   font-weight: 700;
   color: var(--ink);
-  box-shadow: 0 2px 0 var(--ink);
 }
 
 .mini-ui-icon {
@@ -630,14 +538,11 @@ body {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  background: linear-gradient(180deg, #fbf0da 0%, #ead1a9 100%);
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  padding: 6px 10px;
+  background: transparent url('/assets/ui/keycap_tile.png') center / 100% 100% no-repeat;
+  padding: 7px 10px 9px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--ink);
 }
 
 /* ==================== PAUSE & GAME OVER ==================== */
@@ -645,6 +550,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-top: 8px;
 }
 
 .modal-actions-row {
@@ -656,7 +562,7 @@ body {
 .gameover-tagline {
   font-size: 13.5px;
   color: var(--muted-ink);
-  margin-top: -4px;
+  padding-top: 4px;
 }
 
 .new-best-badge {
@@ -759,7 +665,7 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--honey-top), var(--honey-deep));
+  background: linear-gradient(180deg, #ffd257, #d97818);
   border: 2.5px solid var(--ink);
   left: 50%;
   top: 50%;
@@ -786,11 +692,11 @@ body {
 }
 
 .touch-sting {
-  background: linear-gradient(180deg, var(--parchment-light), var(--parchment-mid));
+  background: #f7ead1;
 }
 
 .touch-dash {
-  background: linear-gradient(180deg, var(--honey-top), var(--honey-deep));
+  background: #f7a824;
 }
 
 @media (max-width: 680px) {
@@ -807,7 +713,7 @@ body {
   }
 
   .hud-left-bar {
-    padding: 6px 12px;
+    padding: 8px 14px;
   }
 
   .hud-value {

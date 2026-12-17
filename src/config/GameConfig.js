@@ -103,6 +103,32 @@ export const GAME_CONFIG = {
         radius: 21,
         panicResistance: 1.25,
         scoreBonus: 30
+      },
+      dadaji: {
+        label: 'Dadaji',
+        speed: 52,
+        panicSpeed: 108,
+        acceleration: 280,
+        radius: 19,
+        panicResistance: 1.35,
+        scoreBonus: 65,
+        canSwat: true,
+        swatDetectRadius: 112,
+        swatRange: 54,
+        swatReach: 30,
+        swatWindup: 0.44,
+        swatDuration: 0.14,
+        swatCooldown: 2.3
+      },
+      baglady: {
+        label: 'Bag Shopper',
+        speed: 74,
+        panicSpeed: 162,
+        acceleration: 440,
+        radius: 19,
+        panicResistance: 0.9,
+        scoreBonus: 55,
+        panicWaveBonus: 45
       }
     }
   },

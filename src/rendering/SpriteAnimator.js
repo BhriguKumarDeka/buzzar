@@ -29,6 +29,8 @@ export class SpriteAnimator {
 
   getShopperSprite(shopper) {
     const prefix = `shopper_${shopper.archetypeKey}`;
+    if (shopper.swatState === 'WINDUP') return `${prefix}_swat_windup`;
+    if (shopper.swatState === 'STRIKE') return `${prefix}_swat_strike`;
     if (shopper.slipTimer > 0) return `${prefix}_slip`;
     if (shopper.state === 'STUNG') return `${prefix}_stung`;
     if (shopper.state === 'PANIC') {

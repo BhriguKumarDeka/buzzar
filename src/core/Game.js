@@ -332,7 +332,7 @@ export class Game {
     this.audio.setBuzzLevel(this.player.getSpeedRatio(), this.player.state !== BEE_STATES.CAUGHT);
 
     this.market.update(dt);
-    this.shopperSystem.update(dt, this.player, this.market, this.collision);
+    this.shopperSystem.update(dt, this.player, this.market, this.collision, this.effects, this.camera);
     this.stingSystem.update(
       this.player,
       this.shopperSystem.shoppers,

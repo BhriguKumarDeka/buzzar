@@ -21,9 +21,9 @@
         <div class="hud-top">
           <!-- Left wooden plank bar: Bee medal + Score + Best -->
           <div class="wood-bar hud-left-bar">
-            <img src="./assets/ui/bee_medal.svg" alt="" class="hud-bee-medal" />
+            <img src="./assets/ui/bee_medal.png" alt="" class="hud-bee-medal" />
             <div class="hud-stat-group">
-              <img src="./assets/ui/honey_pot.svg" alt="" class="hud-icon" />
+              <img src="./assets/ui/honey_pot.png" alt="" class="hud-icon" />
               <div class="hud-stat-text">
                 <span class="hud-label">SCORE</span>
                 <span id="hud-score" class="hud-value">0</span>
@@ -31,7 +31,7 @@
             </div>
             <div class="hud-divider"></div>
             <div class="hud-stat-group">
-              <img src="./assets/ui/star.svg" alt="" class="hud-icon" />
+              <img src="./assets/ui/star.png" alt="" class="hud-icon" />
               <div class="hud-stat-text">
                 <span class="hud-label">BEST</span>
                 <span id="hud-best" class="hud-value">0</span>
@@ -41,7 +41,7 @@
 
           <!-- Center wooden plank bar: Run Timer -->
           <div class="wood-bar hud-timer-bar">
-            <img src="./assets/ui/timer_clock.svg" alt="" class="hud-icon-sm" />
+            <img src="./assets/ui/timer_clock.png" alt="" class="hud-icon-sm" />
             <div class="hud-stat-text">
               <span class="hud-label">TIME</span>
               <span id="hud-timer" class="hud-value timer-value">00:00</span>
@@ -50,7 +50,7 @@
 
           <!-- Center/Right wooden plank bar: Lightning + Segmented Chaos Meter -->
           <div id="hud-combo-box" class="wood-bar combo-bar-card">
-            <img src="./assets/ui/lightning.svg" alt="" class="hud-icon-sm" />
+            <img src="./assets/ui/lightning.png" alt="" class="hud-icon-sm" />
             <div class="combo-meter-wrap">
               <div class="combo-row">
                 <span class="hud-label">CHAOS</span>
@@ -65,7 +65,7 @@
 
           <!-- Parchment Icon Pause Button -->
           <button id="btn-pause" class="parchment-icon-btn" type="button" title="Pause (Esc)" aria-label="Pause Game">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
               <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
               <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
             </svg>
@@ -75,17 +75,17 @@
         <!-- Bottom wooden plank: Honeycomb Dash Orbs -->
         <div class="hud-bottom">
           <div id="dash-panel" class="wood-bar dash-panel">
-            <img src="./assets/ui/flower_icon.svg" alt="" class="hud-icon-sm" />
+            <img src="./assets/ui/flower_icon.png" alt="" class="hud-icon-sm" />
             <span class="dash-label">STING DASH</span>
             <div class="dash-pips" id="dash-pips">
               <div class="dash-pip active" data-index="0">
-                <img src="./assets/ui/honeycomb.svg" alt="" class="pip-img" />
+                <img src="./assets/ui/honeycomb.png" alt="" class="pip-img" />
               </div>
               <div class="dash-pip active" data-index="1">
-                <img src="./assets/ui/honeycomb.svg" alt="" class="pip-img" />
+                <img src="./assets/ui/honeycomb.png" alt="" class="pip-img" />
               </div>
               <div class="dash-pip active" data-index="2">
-                <img src="./assets/ui/honeycomb.svg" alt="" class="pip-img" />
+                <img src="./assets/ui/honeycomb.png" alt="" class="pip-img" />
               </div>
             </div>
             <span id="nectar-hint" class="nectar-hint"></span>
@@ -104,33 +104,28 @@
         </div>
       </div>
 
-      <!-- Main Menu Overlay -->
+      <!-- Main Menu Overlay (No Logo, No Arrows on Buttons) -->
       <div id="menu-screen" class="overlay-screen">
         <div class="wood-frame menu-frame">
           <div class="parchment-panel menu-panel">
             <div class="ribbon-banner">
               <span class="ribbon-title">BUZZAR</span>
             </div>
-            <div class="menu-header-row">
-              <img src="./assets/ui/bee_medal.svg" alt="" class="menu-bee-medal" />
-              <div>
-                <h1 class="game-title">Buzzar: A Buzzing Bazaar</h1>
-                <p class="game-subtitle">Sting shoppers, spill chai, and outfly the catchers!</p>
-              </div>
+
+            <div class="menu-title-block">
+              <h1 class="game-title">A Buzzing Bazaar</h1>
+              <p class="game-subtitle">Sting shoppers, spill chai, dodge Dadaji's newspaper &amp; outfly the catchers!</p>
             </div>
 
             <div class="honey-wood-plaque">
               <div class="plaque-left">
-                <img src="./assets/ui/honey_pot.svg" alt="" class="plaque-icon" />
+                <img src="./assets/ui/honey_pot.png" alt="" class="plaque-icon" />
                 <span>BEST SCORE</span>
               </div>
               <strong id="menu-best-score">0</strong>
             </div>
 
-            <button id="btn-play" class="honey-btn" type="button">
-              <span>PLAY BAZAAR</span>
-              <span class="btn-arrow">&#9654;</span>
-            </button>
+            <button id="btn-play" class="honey-btn" type="button">PLAY BAZAAR</button>
 
             <div class="instructions-grid">
               <div class="instruction-item">
@@ -151,7 +146,7 @@
               </div>
               <div class="instruction-item">
                 <div class="keycap-group">
-                  <img src="./assets/ui/flower_icon.svg" alt="" class="mini-ui-icon" />
+                  <img src="./assets/ui/flower_icon.png" alt="" class="mini-ui-icon" />
                   <span class="keycap">Nectar &amp; Chai</span>
                 </div>
                 <span>Flowers refill 3 dashes &bull; Hit Chai Tapri!</span>
@@ -179,7 +174,7 @@
         </div>
       </div>
 
-      <!-- Pause Overlay -->
+      <!-- Pause Overlay (No Arrows on Buttons) -->
       <div id="pause-screen" class="overlay-screen hidden">
         <div class="wood-frame modal-frame">
           <div class="parchment-panel modal-panel">
@@ -188,12 +183,9 @@
             </div>
 
             <div class="modal-actions">
-              <button id="btn-resume" class="honey-btn" type="button">
-                <span>RESUME</span>
-                <span class="btn-arrow">&#9654;</span>
-              </button>
-              <button id="btn-pause-restart" class="parchment-btn" type="button">RESTART RUN &#8635;</button>
-              <button id="btn-pause-menu" class="parchment-btn muted-btn" type="button">&#8592; MAIN MENU</button>
+              <button id="btn-resume" class="honey-btn" type="button">RESUME</button>
+              <button id="btn-pause-restart" class="parchment-btn" type="button">RESTART RUN</button>
+              <button id="btn-pause-menu" class="parchment-btn muted-btn" type="button">MAIN MENU</button>
             </div>
 
             <div class="settings-card">
@@ -217,7 +209,7 @@
         </div>
       </div>
 
-      <!-- Game Over Overlay -->
+      <!-- Game Over Overlay (No Arrows on Buttons) -->
       <div id="gameover-screen" class="overlay-screen hidden">
         <div class="wood-frame modal-frame">
           <div class="parchment-panel modal-panel gameover-panel">
@@ -230,12 +222,12 @@
 
             <div class="score-summary-row">
               <div class="summary-box">
-                <img src="./assets/ui/honey_pot.svg" alt="" class="summary-icon" />
+                <img src="./assets/ui/honey_pot.png" alt="" class="summary-icon" />
                 <span>FINAL SCORE</span>
                 <strong id="go-final-score">0</strong>
               </div>
               <div class="summary-box highlight">
-                <img src="./assets/ui/star.svg" alt="" class="summary-icon" />
+                <img src="./assets/ui/star.png" alt="" class="summary-icon" />
                 <span>BEST SCORE</span>
                 <strong id="go-best-score">0</strong>
               </div>
@@ -247,15 +239,12 @@
               <div class="stat-cell"><span>Panics</span><strong id="stat-panics">0</strong></div>
               <div class="stat-cell"><span>Max Chaos</span><strong id="stat-max-combo">1x</strong></div>
               <div class="stat-cell"><span>Chai Spills</span><strong id="stat-tea">0</strong></div>
-              <div class="stat-cell"><span>Time</span><strong id="stat-time">0s</strong></div>
+              <div class="stat-cell"><span>Time</span><strong id="stat-time">00:00</strong></div>
             </div>
 
             <div class="modal-actions-row">
-              <button id="btn-go-menu" class="parchment-btn muted-btn" type="button">&#8592; MENU</button>
-              <button id="btn-go-restart" class="honey-btn" type="button">
-                <span>BUZZ AGAIN</span>
-                <span class="btn-arrow">&#9654;</span>
-              </button>
+              <button id="btn-go-menu" class="parchment-btn muted-btn" type="button">MENU</button>
+              <button id="btn-go-restart" class="honey-btn" type="button">BUZZ AGAIN</button>
             </div>
           </div>
         </div>
