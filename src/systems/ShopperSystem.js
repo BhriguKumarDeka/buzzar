@@ -3,7 +3,7 @@ import { Shopper } from '../entities/Shopper.js';
 import { MARKET_LAYOUT } from '../world/MarketLayout.js';
 
 /**
- * Manages shopper spawning, archetype distribution, updates, and separation.
+ * Manages shopper spawning, archetype distribution, updates, separation, and post-physics checks.
  */
 export class ShopperSystem {
   constructor() {
@@ -13,7 +13,6 @@ export class ShopperSystem {
   reset() {
     this.shoppers = [];
     const spawns = [...MARKET_LAYOUT.shopperSpawns];
-    // Fisher-Yates shuffle for controlled spawn randomization
     for (let i = spawns.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [spawns[i], spawns[j]] = [spawns[j], spawns[i]];
@@ -41,12 +40,18 @@ export class ShopperSystem {
       collisionSystem.resolveObstacles(s, market.obstacles);
     }
 
-    // Shopper-to-shopper soft separation to prevent clumping
     const sepDist = GAME_CONFIG.shoppers.separationRadius;
     for (let i = 0; i < this.shoppers.length; i++) {
       for (let j = i + 1; j < this.shoppers.length; j++) {
         collisionSystem.resolveCirclePair(this.shoppers[i], this.shoppers[j], sepDist);
       }
+    }
+
+    // Re-clamp against solid stalls after separation and compute true displacement
+    for (let i = 0; i < this.shoppers.length; i++) {
+      const s = this.shoppers[i];
+      collisionSystem.resolveObstacles(s, market.obstacles);
+      s.postPhysicsStep(dt);
     }
   }
 

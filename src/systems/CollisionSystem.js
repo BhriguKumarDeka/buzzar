@@ -1,10 +1,24 @@
 /**
  * Simple circle, AABB, and swept-segment collision utilities.
+ * Includes velocity sliding projection so entities glide smoothly along walls.
  */
 export class CollisionSystem {
   constructor(worldWidth, worldHeight) {
     this.worldWidth = worldWidth;
     this.worldHeight = worldHeight;
+  }
+
+  /**
+   * Projects velocity onto the surface tangent whenever an entity collides with a wall,
+   * eliminating wall-sticking jitter and full-speed running in place.
+   */
+  slideVelocityAlongNormal(entity, nx, ny) {
+    if (typeof entity.vx !== 'number' || typeof entity.vy !== 'number') return;
+    const dot = entity.vx * nx + entity.vy * ny;
+    if (dot < 0) {
+      entity.vx -= dot * nx;
+      entity.vy -= dot * ny;
+    }
   }
 
   resolveObstacles(entity, obstacles, padding = 6) {
@@ -17,16 +31,20 @@ export class CollisionSystem {
 
     if (entity.x < minX) {
       entity.x = minX;
+      this.slideVelocityAlongNormal(entity, 1, 0);
       hit = true;
     } else if (entity.x > maxX) {
       entity.x = maxX;
+      this.slideVelocityAlongNormal(entity, -1, 0);
       hit = true;
     }
     if (entity.y < minY) {
       entity.y = minY;
+      this.slideVelocityAlongNormal(entity, 0, 1);
       hit = true;
     } else if (entity.y > maxY) {
       entity.y = maxY;
+      this.slideVelocityAlongNormal(entity, 0, -1);
       hit = true;
     }
 
@@ -39,9 +57,12 @@ export class CollisionSystem {
         const distSq = dx * dx + dy * dy;
         if (distSq < minDist * minDist) {
           const dist = Math.sqrt(distSq) || 0.001;
+          const nx = dx / dist;
+          const ny = dy / dist;
           const overlap = minDist - dist;
-          entity.x += (dx / dist) * overlap;
-          entity.y += (dy / dist) * overlap;
+          entity.x += nx * overlap;
+          entity.y += ny * overlap;
+          this.slideVelocityAlongNormal(entity, nx, ny);
           hit = true;
         }
       } else {
@@ -52,22 +73,36 @@ export class CollisionSystem {
         const distSq = dx * dx + dy * dy;
 
         if (distSq < entity.radius * entity.radius) {
+          let nx = 0;
+          let ny = 0;
           if (distSq > 0.0001) {
             const dist = Math.sqrt(distSq);
+            nx = dx / dist;
+            ny = dy / dist;
             const overlap = entity.radius - dist;
-            entity.x += (dx / dist) * overlap;
-            entity.y += (dy / dist) * overlap;
+            entity.x += nx * overlap;
+            entity.y += ny * overlap;
           } else {
             const leftPen = entity.x - obs.x;
             const rightPen = obs.x + obs.w - entity.x;
             const topPen = entity.y - obs.y;
             const bottomPen = obs.y + obs.h - entity.y;
             const minPen = Math.min(leftPen, rightPen, topPen, bottomPen);
-            if (minPen === leftPen) entity.x = obs.x - entity.radius;
-            else if (minPen === rightPen) entity.x = obs.x + obs.w + entity.radius;
-            else if (minPen === topPen) entity.y = obs.y - entity.radius;
-            else entity.y = obs.y + obs.h + entity.radius;
+            if (minPen === leftPen) {
+              entity.x = obs.x - entity.radius;
+              nx = -1;
+            } else if (minPen === rightPen) {
+              entity.x = obs.x + obs.w + entity.radius;
+              nx = 1;
+            } else if (minPen === topPen) {
+              entity.y = obs.y - entity.radius;
+              ny = -1;
+            } else {
+              entity.y = obs.y + obs.h + entity.radius;
+              ny = 1;
+            }
           }
+          this.slideVelocityAlongNormal(entity, nx, ny);
           hit = true;
         }
       }
@@ -99,10 +134,6 @@ export class CollisionSystem {
     return dx * dx + dy * dy <= r * r;
   }
 
-  /**
-   * Checks whether a circle swept from (x1, y1) to (x2, y2) overlaps a target circle.
-   * Prevents high-speed dashes from tunneling past shoppers or flowers.
-   */
   segmentCircleOverlap(x1, y1, x2, y2, r1, cx, cy, r2) {
     const segX = x2 - x1;
     const segY = y2 - y1;

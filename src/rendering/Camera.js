@@ -1,5 +1,5 @@
 /**
- * Smooth follow camera with world boundary clamping and screen shake.
+ * Smooth follow camera with world boundary clamping, screen shake, and dynamic zoom.
  */
 export class Camera {
   constructor(worldWidth, worldHeight) {
@@ -9,6 +9,9 @@ export class Camera {
     this.y = worldHeight / 2;
     this.viewWidth = 1280;
     this.viewHeight = 720;
+
+    this.zoom = 1;
+    this.targetZoom = 1;
 
     this.shakeTime = 0;
     this.shakeDuration = 0;
@@ -20,6 +23,16 @@ export class Camera {
   setViewport(width, height) {
     this.viewWidth = width;
     this.viewHeight = height;
+    this.clampPosition();
+  }
+
+  setZoom(targetZoom) {
+    this.targetZoom = Math.max(0.75, Math.min(2.6, targetZoom));
+  }
+
+  snapZoom(zoomValue) {
+    this.zoom = Math.max(0.75, Math.min(2.6, zoomValue));
+    this.targetZoom = this.zoom;
     this.clampPosition();
   }
 
@@ -36,6 +49,9 @@ export class Camera {
   }
 
   update(dt, targetX, targetY) {
+    const zoomLerp = 1 - Math.exp(-6.5 * dt);
+    this.zoom += (this.targetZoom - this.zoom) * zoomLerp;
+
     const lerp = 1 - Math.exp(-8.5 * dt);
     this.x += (targetX - this.x) * lerp;
     this.y += (targetY - this.y) * lerp;
@@ -60,16 +76,16 @@ export class Camera {
   }
 
   clampPosition() {
-    const halfW = this.viewWidth / 2;
-    const halfH = this.viewHeight / 2;
+    const halfW = this.viewWidth / (2 * this.zoom);
+    const halfH = this.viewHeight / (2 * this.zoom);
 
-    if (this.viewWidth >= this.worldWidth) {
+    if (halfW * 2 >= this.worldWidth) {
       this.x = this.worldWidth / 2;
     } else {
       this.x = Math.max(halfW, Math.min(this.worldWidth - halfW, this.x));
     }
 
-    if (this.viewHeight >= this.worldHeight) {
+    if (halfH * 2 >= this.worldHeight) {
       this.y = this.worldHeight / 2;
     } else {
       this.y = Math.max(halfH, Math.min(this.worldHeight - halfH, this.y));
@@ -78,18 +94,24 @@ export class Camera {
 
   getTopLeft() {
     return {
-      x: this.x - this.viewWidth / 2 + this.offsetX,
-      y: this.y - this.viewHeight / 2 + this.offsetY
+      x: this.x - this.viewWidth / (2 * this.zoom) + this.offsetX,
+      y: this.y - this.viewHeight / (2 * this.zoom) + this.offsetY
     };
   }
 
-  isVisible(wx, wy, margin = 120) {
-    const topLeft = this.getTopLeft();
-    return (
-      wx >= topLeft.x - margin &&
-      wx <= topLeft.x + this.viewWidth + margin &&
-      wy >= topLeft.y - margin &&
-      wy <= topLeft.y + this.viewHeight + margin
-    );
+  getVisibleBounds(margin = 140) {
+    const halfW = this.viewWidth / (2 * this.zoom);
+    const halfH = this.viewHeight / (2 * this.zoom);
+    return {
+      left: this.x - halfW - margin,
+      right: this.x + halfW + margin,
+      top: this.y - halfH - margin,
+      bottom: this.y + halfH + margin
+    };
+  }
+
+  isVisible(wx, wy, margin = 140) {
+    const b = this.getVisibleBounds(margin);
+    return wx >= b.left && wx <= b.right && wy >= b.top && wy <= b.bottom;
   }
 }

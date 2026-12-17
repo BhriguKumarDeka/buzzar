@@ -1,3 +1,9 @@
+function speedFallback(entity) {
+  return typeof entity.actualSpeed === 'number'
+    ? entity.actualSpeed
+    : Math.hypot(entity.vx, entity.vy);
+}
+
 /**
  * Central sprite animation helper mapping entity states & speeds to multi-frame sprite keys.
  */
@@ -32,8 +38,7 @@ export class SpriteAnimator {
     if (shopper.state === 'RECOVER') {
       return `${prefix}_walk_2`;
     }
-    const speed = Math.hypot(shopper.vx, shopper.vy);
-    if (speed > 8) {
+    if (speedFallback(shopper) > 10) {
       const idx = Math.floor(shopper.walkPhase) % 4;
       return `${prefix}_${this.walkCycles.shopper[idx]}`;
     }

@@ -47,6 +47,10 @@ export class UIManager {
     this.hud.updateScore(score, combo, comboRatio);
   }
 
+  updateTimer(seconds) {
+    this.hud.updateTimer(seconds);
+  }
+
   updateCombo(combo, comboRatio) {
     this.hud.updateCombo(combo, comboRatio);
   }

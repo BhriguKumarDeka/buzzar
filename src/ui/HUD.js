@@ -5,6 +5,7 @@ export class HUD {
   constructor() {
     this.root = document.getElementById('hud');
     this.scoreEl = document.getElementById('hud-score');
+    this.timerEl = document.getElementById('hud-timer');
     this.comboEl = document.getElementById('hud-combo');
     this.comboBox = document.getElementById('hud-combo-box');
     this.comboBar = document.getElementById('hud-combo-bar');
@@ -25,6 +26,13 @@ export class HUD {
 
   updateBestScore(bestScore) {
     this.bestEl.textContent = bestScore.toLocaleString();
+  }
+
+  updateTimer(seconds) {
+    const whole = Math.max(0, Math.floor(seconds));
+    const mins = Math.floor(whole / 60);
+    const secs = whole % 60;
+    this.timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
   updateScore(score, combo, comboRatio) {

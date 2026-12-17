@@ -52,6 +52,9 @@ export class Screens {
     this.statPanics.textContent = String(stats.panicsTriggered);
     this.statMaxCombo.textContent = `${maxCombo}x`;
     this.statTea.textContent = String(stats.teaSpills);
-    this.statTime.textContent = `${Math.round(stats.survivalSeconds)}s`;
+    const whole = Math.max(0, Math.round(stats.survivalSeconds));
+    const mins = Math.floor(whole / 60);
+    const secs = whole % 60;
+    this.statTime.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 }

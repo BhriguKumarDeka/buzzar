@@ -1,6 +1,6 @@
 /**
- * Layered HTML5 Canvas 2D renderer following PRD Section 14.5:
- * Ground -> Hazards & Flowers -> Structures -> Characters -> Effects -> Foreground Canopies.
+ * Layered HTML5 Canvas 2D renderer with dynamic camera zoom,
+ * impact screen flashes, and capture zoom spotlight.
  */
 export class Renderer {
   constructor(canvas, camera, assets, animator) {
@@ -10,6 +10,26 @@ export class Renderer {
     this.assets = assets;
     this.animator = animator;
     this.dpr = 1;
+
+    this.impactFlash = {
+      color: '255, 213, 79',
+      alpha: 0,
+      decay: 3.5
+    };
+  }
+
+  triggerImpactFlash(rgbColor = '255, 213, 79', alpha = 0.35, decay = 3.2) {
+    if (alpha >= this.impactFlash.alpha) {
+      this.impactFlash.color = rgbColor;
+      this.impactFlash.alpha = alpha;
+      this.impactFlash.decay = decay;
+    }
+  }
+
+  update(dt) {
+    if (this.impactFlash.alpha > 0) {
+      this.impactFlash.alpha = Math.max(0, this.impactFlash.alpha - this.impactFlash.decay * dt);
+    }
   }
 
   resize() {
@@ -28,17 +48,21 @@ export class Renderer {
     this.camera.setViewport(width, height);
   }
 
-  render({ market, shopperSystem, catcherSystem, player, effects, captureFlash }) {
+  render({ market, shopperSystem, catcherSystem, player, effects, captureProgress = 0 }) {
     const ctx = this.ctx;
+    const vw = this.camera.viewWidth;
+    const vh = this.camera.viewHeight;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
     ctx.fillStyle = '#4e7c31';
-    ctx.fillRect(0, 0, this.camera.viewWidth, this.camera.viewHeight);
+    ctx.fillRect(0, 0, vw, vh);
 
-    const tl = this.camera.getTopLeft();
+    // Camera transform supporting smooth zoom and screen shake
     ctx.save();
-    ctx.translate(-tl.x, -tl.y);
+    ctx.translate(vw / 2 + this.camera.offsetX, vh / 2 + this.camera.offsetY);
+    ctx.scale(this.camera.zoom, this.camera.zoom);
+    ctx.translate(-this.camera.x, -this.camera.y);
 
     market.renderGroundAndHazards(ctx, this.camera, this.assets);
     market.renderStructures(ctx, this.camera, this.assets);
@@ -52,9 +76,38 @@ export class Renderer {
 
     ctx.restore();
 
-    if (captureFlash > 0) {
-      ctx.fillStyle = `rgba(255, 65, 54, ${Math.min(0.45, captureFlash * 0.45)})`;
-      ctx.fillRect(0, 0, this.camera.viewWidth, this.camera.viewHeight);
+    // Screen-space impact edge flash vignette (dash multi-hit, chai spill, nectar, catcher windup)
+    if (this.impactFlash.alpha > 0.01) {
+      const grad = ctx.createRadialGradient(
+        vw / 2,
+        vh / 2,
+        Math.min(vw, vh) * 0.24,
+        vw / 2,
+        vh / 2,
+        Math.max(vw, vh) * 0.72
+      );
+      grad.addColorStop(0, `rgba(${this.impactFlash.color}, 0)`);
+      grad.addColorStop(1, `rgba(${this.impactFlash.color}, ${this.impactFlash.alpha})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, vw, vh);
+    }
+
+    // Caught zoom spotlight vignette + dramatic red pulse
+    if (captureProgress > 0) {
+      const darkAlpha = Math.min(0.68, captureProgress * 0.72);
+      const spotGrad = ctx.createRadialGradient(
+        vw / 2,
+        vh / 2,
+        55,
+        vw / 2,
+        vh / 2,
+        Math.max(vw, vh) * 0.52
+      );
+      spotGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      spotGrad.addColorStop(0.55, `rgba(26, 10, 6, ${darkAlpha * 0.65})`);
+      spotGrad.addColorStop(1, `rgba(18, 6, 4, ${darkAlpha})`);
+      ctx.fillStyle = spotGrad;
+      ctx.fillRect(0, 0, vw, vh);
     }
 
     ctx.restore();

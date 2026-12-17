@@ -140,11 +140,21 @@ body {
   box-shadow: 1px 0 0 rgba(255, 224, 178, 0.16);
 }
 
+.hud-timer-bar {
+  padding: 6px 14px;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.timer-value {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
 .combo-bar-card {
   padding: 7px 14px;
   gap: 10px;
   min-width: 195px;
-  margin-left: auto;
 }
 
 .combo-bar-card.active-combo {

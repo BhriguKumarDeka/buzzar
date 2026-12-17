@@ -1,6 +1,6 @@
 /**
- * Handcrafted static marketplace layout for Buzz Chaos V1.0 (1920x1280).
- * Separates visual bounds from collision bounds (e.g. tree trunks vs canopies).
+ * Handcrafted static Indian Bazaar marketplace layout (1920x1280).
+ * Separates visual bounds from collision bounds and includes small Indian bazaar props.
  */
 
 export const MARKET_LAYOUT = {
@@ -8,41 +8,28 @@ export const MARKET_LAYOUT = {
   height: 1280,
   playerSpawn: { x: 960, y: 760 },
 
-  // Dirt/cobblestone road rects rendered onto the static ground layer
   roads: [
-    // Main horizontal grand avenue
     { x: 160, y: 560, w: 1600, h: 160, style: 'stone' },
-    // Upper horizontal lane
     { x: 200, y: 200, w: 1520, h: 120, style: 'dirt' },
-    // Lower horizontal lane
     { x: 200, y: 960, w: 1520, h: 120, style: 'dirt' },
-    // Main vertical avenue
     { x: 880, y: 160, w: 160, h: 960, style: 'stone' },
-    // Left vertical lane
     { x: 240, y: 200, w: 120, h: 880, style: 'dirt' },
-    // Right vertical lane
     { x: 1560, y: 200, w: 120, h: 880, style: 'dirt' },
-    // Central plaza square
     { x: 740, y: 460, w: 440, h: 360, style: 'plaza' }
   ],
 
-  // Market stalls: visual bounds + slightly tighter solid collision box
+  // Indian Bazaar shops: sabzi (fruits/veg), masala (spices/silk), mithai (jalebi/sweets)
   stalls: [
-    // Top-left quadrant
-    { id: 'stall_tl_1', variant: 'red', x: 460, y: 370, w: 150, h: 96, angle: 0 },
-    { id: 'stall_tl_2', variant: 'teal', x: 460, y: 100, w: 150, h: 92, angle: 0 },
-    // Top-right quadrant
-    { id: 'stall_tr_1', variant: 'teal', x: 1310, y: 370, w: 150, h: 96, angle: 0 },
-    { id: 'stall_tr_2', variant: 'red', x: 1310, y: 100, w: 150, h: 92, angle: 0 },
-    // Bottom-left quadrant
-    { id: 'stall_bl_1', variant: 'teal', x: 460, y: 800, w: 150, h: 96, angle: 0 },
-    { id: 'stall_bl_2', variant: 'red', x: 460, y: 1096, w: 150, h: 92, angle: 0 },
-    // Bottom-right quadrant
-    { id: 'stall_br_1', variant: 'red', x: 1310, y: 800, w: 150, h: 96, angle: 0 },
-    { id: 'stall_br_2', variant: 'teal', x: 1310, y: 1096, w: 150, h: 92, angle: 0 }
+    { id: 'stall_tl_1', variant: 'sabzi', x: 460, y: 370, w: 152, h: 96, angle: 0 },
+    { id: 'stall_tl_2', variant: 'masala', x: 460, y: 100, w: 152, h: 92, angle: 0 },
+    { id: 'stall_tr_1', variant: 'masala', x: 1310, y: 370, w: 152, h: 96, angle: 0 },
+    { id: 'stall_tr_2', variant: 'mithai', x: 1310, y: 100, w: 152, h: 92, angle: 0 },
+    { id: 'stall_bl_1', variant: 'mithai', x: 460, y: 800, w: 152, h: 96, angle: 0 },
+    { id: 'stall_bl_2', variant: 'sabzi', x: 460, y: 1096, w: 152, h: 92, angle: 0 },
+    { id: 'stall_br_1', variant: 'sabzi', x: 1310, y: 800, w: 152, h: 96, angle: 0 },
+    { id: 'stall_br_2', variant: 'masala', x: 1310, y: 1096, w: 152, h: 92, angle: 0 }
   ],
 
-  // Interactive Tea Stall placed prominently near the central plaza edge
   teaStall: {
     x: 960,
     y: 445,
@@ -50,7 +37,7 @@ export const MARKET_LAYOUT = {
     h: 100
   },
 
-  // Wooden crates & barrels clusters
+  // Bori spice sacks & terracotta matka clusters
   crates: [
     { x: 645, y: 405, w: 58, h: 58 },
     { x: 1215, y: 405, w: 58, h: 58 },
@@ -60,7 +47,38 @@ export const MARKET_LAYOUT = {
     { x: 1700, y: 615, w: 56, h: 56 }
   ],
 
-  // Trees: trunkRadius is solid collider, canopyRadius is visual foreground canopy
+  // Small solid Indian market props (thela handcarts & woven charpai benches tucked beside stalls)
+  indianProps: [
+    { sprite: 'decor_thela', x: 695, y: 125, w: 96, h: 64, solid: true },
+    { sprite: 'decor_thela', x: 1125, y: 1135, w: 96, h: 64, solid: true },
+    { sprite: 'decor_charpai', x: 350, y: 125, w: 92, h: 52, solid: true },
+    { sprite: 'decor_charpai', x: 1470, y: 1135, w: 92, h: 52, solid: true },
+    { sprite: 'decor_pyau', x: 770, y: 492, w: 54, h: 54, solid: true },
+    { sprite: 'decor_pyau', x: 1150, y: 492, w: 54, h: 54, solid: true }
+  ],
+
+  // Non-blocking ground & overhead Indian bazaar accents (dhurrie rugs, rangolis, diyas, marigold torans)
+  groundDecals: [
+    { sprite: 'decor_dhurrie', x: 460, y: 458, w: 108, h: 62, angle: 0 },
+    { sprite: 'decor_dhurrie', x: 1310, y: 458, w: 108, h: 62, angle: 0 },
+    { sprite: 'decor_dhurrie', x: 460, y: 888, w: 108, h: 62, angle: 0 },
+    { sprite: 'decor_dhurrie', x: 1310, y: 888, w: 108, h: 62, angle: 0 },
+    { sprite: 'decor_rangoli', x: 460, y: 640, w: 72, h: 72, angle: 0 },
+    { sprite: 'decor_rangoli', x: 1460, y: 640, w: 72, h: 72, angle: 0 },
+    { sprite: 'decor_diya', x: 775, y: 790, w: 52, h: 52, angle: 0 },
+    { sprite: 'decor_diya', x: 1145, y: 790, w: 52, h: 52, angle: 0 },
+    { sprite: 'decor_diya', x: 845, y: 485, w: 46, h: 46, angle: 0 },
+    { sprite: 'decor_diya', x: 1075, y: 485, w: 46, h: 46, angle: 0 }
+  ],
+
+  // Festive overhead marigold toran buntings spanning bazaar gates
+  overheadTorans: [
+    { x: 960, y: 205, w: 164, h: 62, angle: 0 },
+    { x: 960, y: 1075, w: 164, h: 62, angle: 0 },
+    { x: 355, y: 640, w: 156, h: 62, angle: Math.PI / 2 },
+    { x: 1565, y: 640, w: 156, h: 62, angle: Math.PI / 2 }
+  ],
+
   trees: [
     { x: 110, y: 115, trunkRadius: 20, canopyRadius: 62 },
     { x: 1810, y: 115, trunkRadius: 20, canopyRadius: 62 },
@@ -76,7 +94,6 @@ export const MARKET_LAYOUT = {
     { x: 1805, y: 850, trunkRadius: 17, canopyRadius: 50 }
   ],
 
-  // Decorative bushes (small solid collider)
   bushes: [
     { x: 390, y: 505, radius: 22 },
     { x: 1530, y: 505, radius: 22 },
@@ -86,7 +103,6 @@ export const MARKET_LAYOUT = {
     { x: 1095, y: 390, radius: 20 }
   ],
 
-  // 12 Flower / Nectar locations spread across the market
   flowers: [
     { x: 300, y: 260 },
     { x: 640, y: 260 },
@@ -102,7 +118,6 @@ export const MARKET_LAYOUT = {
     { x: 1620, y: 1020 }
   ],
 
-  // Predefined valid shopper spawn points along pathways & stalls
   shopperSpawns: [
     { x: 300, y: 390 }, { x: 540, y: 260 }, { x: 760, y: 260 },
     { x: 960, y: 260 }, { x: 1160, y: 260 }, { x: 1400, y: 260 },
@@ -114,7 +129,6 @@ export const MARKET_LAYOUT = {
     { x: 1080, y: 690 }, { x: 560, y: 530 }, { x: 1360, y: 530 }
   ],
 
-  // Catcher spawn points kept comfortably away from player starting position (960, 760)
   catcherSpawns: [
     { x: 260, y: 240 },
     { x: 1660, y: 240 },

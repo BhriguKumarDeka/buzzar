@@ -3,16 +3,19 @@ import { Flower } from './Flowers.js';
 import { TeaStall } from './TeaStall.js';
 import { GAME_CONFIG } from '../config/GameConfig.js';
 import {
+  renderGroundDecals,
   renderCrates,
+  renderIndianProps,
   renderBushes,
   renderMarketStalls,
+  renderOverheadTorans,
   renderTreeTrunks,
   renderTreeCanopies
 } from './Stalls.js';
 
 /**
  * Manages the static Indian Bazaar marketplace world, pre-rendered sandstone ground & rangoli,
- * colliders, interactive Chai Tapri, nectar flowers, and foreground tree canopies.
+ * colliders, interactive Chai Tapri, nectar flowers, small Indian props, and tree canopies.
  */
 export class Market {
   constructor() {
@@ -21,6 +24,9 @@ export class Market {
     this.obstacles = [];
     this.stalls = [];
     this.crates = [];
+    this.indianProps = [];
+    this.groundDecals = [];
+    this.overheadTorans = [];
     this.trees = [];
     this.bushes = [];
     this.flowers = [];
@@ -37,6 +43,9 @@ export class Market {
     this.obstacles = [];
     this.stalls = MARKET_LAYOUT.stalls.map((s) => ({ ...s }));
     this.crates = MARKET_LAYOUT.crates.map((c) => ({ ...c }));
+    this.indianProps = MARKET_LAYOUT.indianProps.map((p) => ({ ...p }));
+    this.groundDecals = MARKET_LAYOUT.groundDecals.map((d) => ({ ...d }));
+    this.overheadTorans = MARKET_LAYOUT.overheadTorans.map((t) => ({ ...t }));
     this.trees = MARKET_LAYOUT.trees.map((t) => ({ ...t }));
     this.bushes = MARKET_LAYOUT.bushes.map((b) => ({ ...b }));
 
@@ -66,6 +75,17 @@ export class Market {
         y: c.y - c.h / 2 + 4,
         w: c.w - 8,
         h: c.h - 8
+      });
+    }
+
+    for (const p of this.indianProps) {
+      if (!p.solid) continue;
+      this.obstacles.push({
+        shape: 'box',
+        x: p.x - p.w / 2 + 6,
+        y: p.y - p.h / 2 + 6,
+        w: p.w - 12,
+        h: p.h - 12
       });
     }
 
@@ -101,7 +121,6 @@ export class Market {
   prerenderGround() {
     const ctx = this.groundCanvas.getContext('2d');
 
-    // Lush monsoon grass outer garden base
     ctx.fillStyle = '#6da644';
     ctx.fillRect(0, 0, this.width, this.height);
 
@@ -119,7 +138,6 @@ export class Market {
       }
     }
 
-    // Warm dusty ochre bazaar lanes
     for (const road of MARKET_LAYOUT.roads) {
       if (road.style === 'dirt') {
         ctx.fillStyle = '#dfb577';
@@ -133,7 +151,6 @@ export class Market {
       }
     }
 
-    // Warm Rajasthani sandstone chowk avenues & central plaza
     for (const road of MARKET_LAYOUT.roads) {
       if (road.style === 'stone' || road.style === 'plaza') {
         ctx.fillStyle = '#e7d4b5';
@@ -163,10 +180,8 @@ export class Market {
       }
     }
 
-    // Central Chowk Rangoli Mandala
     this.drawCentralRangoli(ctx, 960, 640);
 
-    // Scattered marigold petals near walkways
     const petalColors = ['#ff9800', '#ffca28', '#e91e63'];
     for (let i = 0; i < 65; i++) {
       const px = 220 + ((i * 271) % (this.width - 440));
@@ -179,7 +194,6 @@ export class Market {
     }
     ctx.globalAlpha = 1;
 
-    // Terracotta & teak bazaar boundary wall
     ctx.strokeStyle = '#7c3f26';
     ctx.lineWidth = 12;
     ctx.strokeRect(8, 8, this.width - 16, this.height - 16);
@@ -191,21 +205,18 @@ export class Market {
   drawCentralRangoli(ctx, cx, cy) {
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.globalAlpha = 0.68;
+    ctx.globalAlpha = 0.72;
 
-    // Outer terracotta border
     ctx.fillStyle = '#d86c36';
     ctx.beginPath();
     ctx.arc(0, 0, 96, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cream sandstone base disc
     ctx.fillStyle = '#f7ebd2';
     ctx.beginPath();
     ctx.arc(0, 0, 86, 0, Math.PI * 2);
     ctx.fill();
 
-    // 12 lotus petals (magenta & marigold alternating)
     for (let i = 0; i < 12; i++) {
       ctx.save();
       ctx.rotate((i / 12) * Math.PI * 2);
@@ -218,7 +229,6 @@ export class Market {
       ctx.restore();
     }
 
-    // Inner peacock teal & saffron rings
     ctx.fillStyle = '#00897b';
     ctx.beginPath();
     ctx.arc(0, 0, 38, 0, Math.PI * 2);
@@ -245,16 +255,19 @@ export class Market {
   }
 
   renderGroundAndHazards(ctx, camera, assets) {
-    const tl = camera.getTopLeft();
-    const sx = Math.max(0, Math.floor(tl.x));
-    const sy = Math.max(0, Math.floor(tl.y));
-    const sw = Math.min(this.width - sx, Math.ceil(camera.viewWidth) + 2);
-    const sh = Math.min(this.height - sy, Math.ceil(camera.viewHeight) + 2);
+    const b = camera.getVisibleBounds(4);
+    const sx = Math.max(0, Math.floor(b.left));
+    const sy = Math.max(0, Math.floor(b.top));
+    const ex = Math.min(this.width, Math.ceil(b.right));
+    const ey = Math.min(this.height, Math.ceil(b.bottom));
+    const sw = ex - sx;
+    const sh = ey - sy;
 
     if (sw > 0 && sh > 0) {
       ctx.drawImage(this.groundCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
     }
 
+    renderGroundDecals(ctx, this.groundDecals, camera, assets);
     this.teaStall.renderPuddle(ctx);
 
     for (let i = 0; i < this.flowers.length; i++) {
@@ -267,6 +280,7 @@ export class Market {
 
   renderStructures(ctx, camera, assets) {
     renderCrates(ctx, this.crates, camera, assets);
+    renderIndianProps(ctx, this.indianProps, camera, assets);
     renderBushes(ctx, this.bushes, camera, assets);
     renderMarketStalls(ctx, this.stalls, camera, assets);
 
@@ -278,6 +292,7 @@ export class Market {
   }
 
   renderForegroundCanopies(ctx, camera, assets, player) {
+    renderOverheadTorans(ctx, this.overheadTorans, camera, assets);
     renderTreeCanopies(ctx, this.trees, camera, assets, player);
   }
 }

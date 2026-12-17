@@ -1,6 +1,16 @@
 /**
- * Renders static Indian Bazaar props (stalls, spice sacks/crates, hibiscus bushes, tree trunks & canopies).
+ * Renders Indian Bazaar shops, spice sacks/matkas, handcarts, dhurrie rugs,
+ * festive marigold torans, hibiscus bushes, and banyan trees.
  */
+
+export function renderGroundDecals(ctx, decals, camera, assets) {
+  for (let i = 0; i < decals.length; i++) {
+    const d = decals[i];
+    if (!camera.isVisible(d.x, d.y, 90)) continue;
+    assets.drawSprite(ctx, d.sprite, d.x, d.y, d.w, d.h, d.angle || 0);
+  }
+}
+
 export function renderCrates(ctx, crates, camera, assets) {
   for (let i = 0; i < crates.length; i++) {
     const c = crates[i];
@@ -11,7 +21,7 @@ export function renderCrates(ctx, crates, camera, assets) {
     ctx.roundRect(c.x - c.w / 2 + 5, c.y - c.h / 2 + 6, c.w, c.h, 10);
     ctx.fill();
 
-    const drawn = assets.drawSprite(ctx, 'crates', c.x, c.y, c.w + 18, c.h + 18, 0);
+    const drawn = assets.drawSprite(ctx, 'crates', c.x, c.y, c.w + 22, c.h + 22, 0);
     if (!drawn) {
       ctx.fillStyle = '#a1683a';
       ctx.strokeStyle = '#5c3818';
@@ -19,6 +29,20 @@ export function renderCrates(ctx, crates, camera, assets) {
       ctx.fillRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
       ctx.strokeRect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
     }
+    ctx.restore();
+  }
+}
+
+export function renderIndianProps(ctx, props, camera, assets) {
+  for (let i = 0; i < props.length; i++) {
+    const p = props[i];
+    if (!camera.isVisible(p.x, p.y, 90)) continue;
+    ctx.save();
+    ctx.fillStyle = 'rgba(28, 16, 8, 0.24)';
+    ctx.beginPath();
+    ctx.roundRect(p.x - p.w / 2 + 4, p.y - p.h / 2 + 6, p.w, p.h, 10);
+    ctx.fill();
+    assets.drawSprite(ctx, p.sprite, p.x, p.y, p.w + 18, p.h + 18, 0);
     ctx.restore();
   }
 }
@@ -54,10 +78,15 @@ export function renderMarketStalls(ctx, stalls, camera, assets) {
     ctx.roundRect(s.x - s.w / 2 + 6, s.y - s.h / 2 + 8, s.w, s.h, 12);
     ctx.fill();
 
-    const spriteName = s.variant === 'red' ? 'stall_red' : 'stall_teal';
-    const drawn = assets.drawSprite(ctx, spriteName, s.x, s.y, s.w + 20, s.h + 20, s.angle);
+    const spriteName =
+      s.variant === 'masala'
+        ? 'stall_masala'
+        : s.variant === 'mithai'
+          ? 'stall_mithai'
+          : 'stall_sabzi';
+    const drawn = assets.drawSprite(ctx, spriteName, s.x, s.y, s.w + 26, s.h + 26, s.angle);
     if (!drawn) {
-      ctx.fillStyle = s.variant === 'red' ? '#d32f2f' : '#00897b';
+      ctx.fillStyle = s.variant === 'masala' ? '#00897b' : s.variant === 'mithai' ? '#ad1457' : '#d32f2f';
       ctx.strokeStyle = '#3e2723';
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -65,6 +94,17 @@ export function renderMarketStalls(ctx, stalls, camera, assets) {
       ctx.fill();
       ctx.stroke();
     }
+    ctx.restore();
+  }
+}
+
+export function renderOverheadTorans(ctx, torans, camera, assets) {
+  for (let i = 0; i < torans.length; i++) {
+    const t = torans[i];
+    if (!camera.isVisible(t.x, t.y, 120)) continue;
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    assets.drawSprite(ctx, 'decor_toran', t.x, t.y, t.w, t.h, t.angle);
     ctx.restore();
   }
 }

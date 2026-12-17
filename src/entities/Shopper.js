@@ -10,13 +10,16 @@ export const SHOPPER_STATES = {
 /**
  * Indian Bazaar Shopper NPC with state machine:
  * WANDER -> STUNG -> PANIC -> RECOVER -> WANDER
- * Supports three archetypes: regular, sprinter, heavy.
+ * Uses committed wall-tangent steering and displacement-based walk cycle
+ * to prevent stuck-in-place full-speed animation glitches.
  */
 export class Shopper {
   constructor(id, x, y, archetypeKey = 'regular') {
     this.id = id;
     this.x = x;
     this.y = y;
+    this.prevX = x;
+    this.prevY = y;
     this.vx = 0;
     this.vy = 0;
     this.archetypeKey = archetypeKey;
@@ -40,20 +43,29 @@ export class Shopper {
 
     this.animTime = Math.random() * 10;
     this.walkPhase = Math.random() * 4;
+    this.actualSpeed = 0;
+
+    // Anti-stuck navigation state
+    this.avoidSign = Math.random() < 0.5 ? 1 : -1;
+    this.avoidSignTimer = 0;
+    this.stuckAccum = 0;
+    this.escapeTimer = 0;
+    this.escapeDirX = 0;
+    this.escapeDirY = 0;
   }
 
   pickNewWanderTarget(originX = this.x, originY = this.y) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 140 + Math.random() * 240;
     this.wanderTarget.x = Math.max(
-      90,
-      Math.min(GAME_CONFIG.world.width - 90, originX + Math.cos(angle) * dist)
+      110,
+      Math.min(GAME_CONFIG.world.width - 110, originX + Math.cos(angle) * dist)
     );
     this.wanderTarget.y = Math.max(
-      90,
-      Math.min(GAME_CONFIG.world.height - 90, originY + Math.sin(angle) * dist)
+      110,
+      Math.min(GAME_CONFIG.world.height - 110, originY + Math.sin(angle) * dist)
     );
-    this.wanderWait = 0.25 + Math.random() * 0.9;
+    this.wanderWait = 0.25 + Math.random() * 0.85;
   }
 
   sting(sourceX, sourceY) {
@@ -63,6 +75,8 @@ export class Shopper {
     this.panicSourceY = sourceY;
     this.panicChainDepth = 0;
     this.panicPropagated = false;
+    this.stuckAccum = 0;
+    this.escapeTimer = 0;
 
     const dx = this.x - sourceX;
     const dy = this.y - sourceY;
@@ -85,6 +99,7 @@ export class Shopper {
     this.panicSourceY = sourceY;
     this.panicChainDepth = chainDepth;
     this.panicPropagated = false;
+    this.stuckAccum = 0;
     return true;
   }
 
@@ -103,10 +118,71 @@ export class Shopper {
     return true;
   }
 
+  /**
+   * Called after CollisionSystem resolves obstacles & separation so walkPhase and facing
+   * strictly reflect real physical movement, never wall-blocked intended velocity.
+   */
+  postPhysicsStep(dt) {
+    const dx = this.x - this.prevX;
+    const dy = this.y - this.prevY;
+    const moved = Math.hypot(dx, dy);
+    const actualSpeed = moved / Math.max(dt, 0.0001);
+    this.actualSpeed = actualSpeed;
+
+    if (this.slipTimer <= 0 && actualSpeed > 12) {
+      this.walkPhase += (actualSpeed / 24) * dt;
+      const moveAngle = Math.atan2(dy, dx);
+      let diff = moveAngle - this.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.angle += diff * Math.min(1, dt * 14);
+    }
+
+    // Detect if trying to move fast but pinned against a corner/crowd
+    const intendedSpeed = Math.hypot(this.vx, this.vy);
+    if (
+      this.slipTimer <= 0 &&
+      (this.state === SHOPPER_STATES.PANIC || this.state === SHOPPER_STATES.WANDER) &&
+      intendedSpeed > 45 &&
+      actualSpeed < intendedSpeed * 0.25
+    ) {
+      this.stuckAccum += dt;
+      if (this.stuckAccum >= 0.22) {
+        this.stuckAccum = 0;
+        this.avoidSign *= -1;
+        this.avoidSignTimer = 1.0;
+
+        if (this.state === SHOPPER_STATES.PANIC) {
+          // Commit to a clear escape vector toward open plaza/avenue center
+          const cx = GAME_CONFIG.world.width / 2;
+          const cy = GAME_CONFIG.world.height / 2;
+          const toCenterAng = Math.atan2(cy - this.y, cx - this.x);
+          const jitter = (Math.random() - 0.5) * 1.1;
+          this.escapeDirX = Math.cos(toCenterAng + jitter);
+          this.escapeDirY = Math.sin(toCenterAng + jitter);
+          this.escapeTimer = 0.75;
+        } else {
+          this.pickNewWanderTarget(GAME_CONFIG.world.width / 2, GAME_CONFIG.world.height / 2);
+        }
+      }
+    } else {
+      this.stuckAccum = Math.max(0, this.stuckAccum - dt * 1.5);
+    }
+  }
+
   update(dt, player, obstacles) {
     this.animTime += dt;
+    this.prevX = this.x;
+    this.prevY = this.y;
+
     if (this.repanicCooldown > 0) {
       this.repanicCooldown = Math.max(0, this.repanicCooldown - dt);
+    }
+    if (this.avoidSignTimer > 0) {
+      this.avoidSignTimer = Math.max(0, this.avoidSignTimer - dt);
+    }
+    if (this.escapeTimer > 0) {
+      this.escapeTimer = Math.max(0, this.escapeTimer - dt);
     }
 
     if (this.slipTimer > 0) {
@@ -132,31 +208,36 @@ export class Shopper {
       }
     } else if (this.state === SHOPPER_STATES.PANIC) {
       this.stateTimer -= dt;
-      let fleeX = this.x - player.x;
-      let fleeY = this.y - player.y;
-      const distBee = Math.hypot(fleeX, fleeY) || 1;
-      if (distBee > 340) {
-        fleeX = this.x - this.panicSourceX;
-        fleeY = this.y - this.panicSourceY;
+
+      if (this.escapeTimer > 0) {
+        desiredVx = this.escapeDirX * this.cfg.panicSpeed;
+        desiredVy = this.escapeDirY * this.cfg.panicSpeed;
+      } else {
+        let fleeX = this.x - player.x;
+        let fleeY = this.y - player.y;
+        const distBee = Math.hypot(fleeX, fleeY) || 1;
+        if (distBee > 340) {
+          fleeX = this.x - this.panicSourceX;
+          fleeY = this.y - this.panicSourceY;
+        }
+        const len = Math.hypot(fleeX, fleeY) || 1;
+        const baseAngle = Math.atan2(fleeY / len, fleeX / len);
+
+        // Keep away from world boundaries cleanly
+        const margin = 130;
+        let edgePushX = 0;
+        let edgePushY = 0;
+        if (this.x < margin) edgePushX = 1.2;
+        else if (this.x > GAME_CONFIG.world.width - margin) edgePushX = -1.2;
+        if (this.y < margin) edgePushY = 1.2;
+        else if (this.y > GAME_CONFIG.world.height - margin) edgePushY = -1.2;
+
+        const fx = Math.cos(baseAngle) + edgePushX;
+        const fy = Math.sin(baseAngle) + edgePushY;
+        const fLen = Math.hypot(fx, fy) || 1;
+        desiredVx = (fx / fLen) * this.cfg.panicSpeed;
+        desiredVy = (fy / fLen) * this.cfg.panicSpeed;
       }
-      const len = Math.hypot(fleeX, fleeY) || 1;
-      const wobble = Math.sin(this.animTime * 8 + this.id) * 0.28;
-      let dirAngle = Math.atan2(fleeY / len, fleeX / len) + wobble;
-
-      // Keep away from world boundary corners when panicking
-      const margin = 120;
-      let edgePushX = 0;
-      let edgePushY = 0;
-      if (this.x < margin) edgePushX = 1;
-      else if (this.x > GAME_CONFIG.world.width - margin) edgePushX = -1;
-      if (this.y < margin) edgePushY = 1;
-      else if (this.y > GAME_CONFIG.world.height - margin) edgePushY = -1;
-
-      let fx = Math.cos(dirAngle) + edgePushX * 0.9;
-      let fy = Math.sin(dirAngle) + edgePushY * 0.9;
-      const fLen = Math.hypot(fx, fy) || 1;
-      desiredVx = (fx / fLen) * this.cfg.panicSpeed;
-      desiredVy = (fy / fLen) * this.cfg.panicSpeed;
 
       if (this.stateTimer <= 0) {
         this.state = SHOPPER_STATES.RECOVER;
@@ -173,7 +254,7 @@ export class Shopper {
       const dx = this.wanderTarget.x - this.x;
       const dy = this.wanderTarget.y - this.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 26) {
+      if (dist < 28) {
         this.wanderWait -= dt;
         if (this.wanderWait <= 0) {
           this.pickNewWanderTarget();
@@ -196,73 +277,62 @@ export class Shopper {
 
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-
-    const speed = Math.hypot(this.vx, this.vy);
-    if (speed > 8) {
-      // Advance animation walk cycle proportionally to actual speed
-      this.walkPhase += (speed / 24) * dt;
-      const targetAngle = Math.atan2(this.vy, this.vx);
-      let diff = targetAngle - this.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      this.angle += diff * Math.min(1, dt * 12);
-    }
   }
 
   /**
-   * Steers around obstacles using outward repulsion plus tangential wall sliding
-   * so fleeing shoppers glide around stalls cleanly.
+   * Consistent wall-tangent obstacle avoidance: locks side choice for 0.9s
+   * so shoppers slide smoothly past stalls instead of oscillating.
    */
   computeObstacleAvoidance(vx, vy, obstacles) {
     const speed = Math.hypot(vx, vy);
     if (speed < 1) return { x: vx, y: vy };
     const nx = vx / speed;
     const ny = vy / speed;
-    const lookX = this.x + nx * 48;
-    const lookY = this.y + ny * 48;
+    const lookX = this.x + nx * 50;
+    const lookY = this.y + ny * 50;
     let outVx = vx;
     let outVy = vy;
 
     for (let i = 0; i < obstacles.length; i++) {
       const obs = obstacles[i];
-      let cx, cy, r;
       if (obs.shape === 'circle') {
-        cx = obs.x;
-        cy = obs.y;
-        r = obs.radius + this.radius + 16;
+        const dx = lookX - obs.x;
+        const dy = lookY - obs.y;
+        const r = obs.radius + this.radius + 18;
+        const dist = Math.hypot(dx, dy);
+        if (dist < r && dist > 0.01) {
+          const ox = dx / dist;
+          const oy = dy / dist;
+          const tx = -oy;
+          const ty = ox;
+          if (this.avoidSignTimer <= 0) {
+            this.avoidSign = tx * nx + ty * ny >= 0 ? 1 : -1;
+            this.avoidSignTimer = 0.9;
+          }
+          const strength = ((r - dist) / r) * speed * 1.45;
+          outVx += (ox * 0.75 + tx * this.avoidSign * 1.1) * strength;
+          outVy += (oy * 0.75 + ty * this.avoidSign * 1.1) * strength;
+        }
       } else {
         const closestX = Math.max(obs.x, Math.min(lookX, obs.x + obs.w));
         const closestY = Math.max(obs.y, Math.min(lookY, obs.y + obs.h));
         const dx = lookX - closestX;
         const dy = lookY - closestY;
         const d = Math.hypot(dx, dy);
-        const pad = this.radius + 16;
+        const pad = this.radius + 18;
         if (d < pad) {
           const ox = d > 0.01 ? dx / d : (this.x < obs.x + obs.w / 2 ? -1 : 1);
           const oy = d > 0.01 ? dy / d : (this.y < obs.y + obs.h / 2 ? -1 : 1);
-          // Tangential slide direction aligned with intended velocity
           const tx = -oy;
           const ty = ox;
-          const sign = tx * nx + ty * ny >= 0 ? 1 : -1;
-          const strength = ((pad - d) / pad) * speed * 1.45;
-          outVx += (ox * 0.8 + tx * sign * 0.9) * strength;
-          outVy += (oy * 0.8 + ty * sign * 0.9) * strength;
+          if (this.avoidSignTimer <= 0) {
+            this.avoidSign = tx * nx + ty * ny >= 0 ? 1 : -1;
+            this.avoidSignTimer = 0.9;
+          }
+          const strength = ((pad - d) / pad) * speed * 1.55;
+          outVx += (ox * 0.8 + tx * this.avoidSign * 1.15) * strength;
+          outVy += (oy * 0.8 + ty * this.avoidSign * 1.15) * strength;
         }
-        continue;
-      }
-
-      const dx = lookX - cx;
-      const dy = lookY - cy;
-      const dist = Math.hypot(dx, dy);
-      if (dist < r && dist > 0.01) {
-        const ox = dx / dist;
-        const oy = dy / dist;
-        const tx = -oy;
-        const ty = ox;
-        const sign = tx * nx + ty * ny >= 0 ? 1 : -1;
-        const strength = ((r - dist) / r) * speed * 1.35;
-        outVx += (ox * 0.75 + tx * sign * 0.85) * strength;
-        outVy += (oy * 0.75 + ty * sign * 0.85) * strength;
       }
     }
 
@@ -280,7 +350,7 @@ export class Shopper {
 
     const spriteKey = animator.getShopperSprite(this);
     const size = this.archetypeKey === 'heavy' ? 68 : this.archetypeKey === 'sprinter' ? 56 : 58;
-    const bounce = this.state === SHOPPER_STATES.PANIC ? Math.sin(this.animTime * 20) * 2.2 : 0;
+    const bounce = this.state === SHOPPER_STATES.PANIC ? Math.sin(this.animTime * 16) * 1.8 : 0;
 
     const drawn = assets.drawSprite(ctx, spriteKey, this.x, this.y + bounce, size, size, this.angle);
     if (!drawn) {
