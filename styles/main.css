@@ -951,25 +951,230 @@ img,
   gap: 10px;
 }
 
-.guide-open-btn {
+.menu-actions-row.menu-actions-3 {
+  grid-template-columns: 1.45fr 0.8fr 0.8fr;
+}
+
+.guide-open-btn,
+.story-open-btn {
   min-height: 54px;
 }
 
+/* ==================== MUSIC TRACK SWITCHER ==================== */
+.track-picker-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.track-picker-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.track-picker-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.track-choice-btn {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #e7d5b8;
+  color: var(--muted-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+
+.track-choice-btn.is-active {
+  background: #ffd257;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* ==================== INTRO COMIC SLIDESHOW ==================== */
+.intro-frame {
+  width: min(760px, 95vw);
+  margin-top: 22px;
+  max-height: calc(100vh - 60px);
+  display: flex;
+  flex-direction: column;
+}
+
+.intro-panel {
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+.intro-comic-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
+  background: #1e120a;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.intro-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.intro-counter-pill {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: rgba(30, 18, 10, 0.85);
+  color: #ffd54f;
+  border: 2px solid #ffd54f;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.intro-caption-box {
+  background: #fbf0da;
+  border: 2px solid var(--parchment-edge);
+  border-radius: 10px;
+  padding: 9px 13px;
+  text-align: left;
+}
+
+.intro-caption-box h2 {
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.intro-caption-box p {
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--muted-ink);
+  font-weight: 600;
+}
+
+.intro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.intro-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.intro-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: #d7c09e;
+}
+
+.intro-dot.active {
+  background: #ffb300;
+  transform: scale(1.18);
+}
+
+.intro-nav-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.intro-footer .parchment-btn,
+.intro-footer .honey-btn {
+  min-width: 96px;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 14px;
+}
+
+/* ==================== FIXED FIELD GUIDE WITH SPRITES ==================== */
 .guide-frame {
-  width: min(740px, 95vw);
+  width: min(830px, 95vw);
+  max-height: calc(100vh - 70px);
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 .guide-panel {
-  max-height: 82vh;
+  flex: 1;
+  min-height: 0;
+  max-height: calc(100vh - 144px);
 }
 
 .guide-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-right: 4px;
-  margin-top: 6px;
+  padding-right: 6px;
+  margin-top: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #9e6b35 #f4e2c2;
+}
+
+.guide-obj-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guide-hero-sprite {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background: #fdf4e1;
+  border: 2px solid var(--parchment-edge);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.threat-item.sprite-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-sprite {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background: rgba(255, 248, 225, 0.72);
+  border: 2px solid var(--parchment-edge);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.threat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .guide-card {
@@ -1061,8 +1266,14 @@ img,
     grid-template-columns: 1fr;
   }
 
-  .menu-actions-row {
+  .menu-actions-row,
+  .menu-actions-row.menu-actions-3 {
     grid-template-columns: 1fr;
+  }
+
+  .intro-footer {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .panic-bar-card {

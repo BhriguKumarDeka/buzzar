@@ -7,10 +7,12 @@ const DEFAULT_DATA = {
   bestScore: 0,
   totalRuns: 0,
   highestCombo: 1,
+  hasSeenIntro: false,
   audio: {
     masterVolume: 0.7,
     sfxEnabled: true,
-    musicEnabled: true
+    musicEnabled: true,
+    musicTrack: 'classic'
   }
 };
 
@@ -65,6 +67,15 @@ export class Storage {
 
   getAudioSettings() {
     return { ...this.data.audio };
+  }
+
+  hasSeenIntro() {
+    return Boolean(this.data.hasSeenIntro);
+  }
+
+  markIntroSeen() {
+    this.data.hasSeenIntro = true;
+    this.save();
   }
 
   setAudioSettings(partial) {

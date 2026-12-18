@@ -7,7 +7,8 @@ import {
   renderBushes,
   renderMarketStalls,
   renderTreeTrunks,
-  renderTreeCanopies
+  renderTreeCanopies,
+  renderStreetLights
 } from './Stalls.js';
 
 /**
@@ -23,6 +24,7 @@ export class Market {
     this.ruralProps = [];
     this.trees = [];
     this.bushes = [];
+    this.streetLights = [];
     this.flowers = [];
     this.teaStall = new TeaStall(MARKET_LAYOUT.teaStall);
 
@@ -39,6 +41,7 @@ export class Market {
     this.ruralProps = MARKET_LAYOUT.ruralProps.map((p) => ({ ...p }));
     this.trees = MARKET_LAYOUT.trees.map((t) => ({ ...t }));
     this.bushes = MARKET_LAYOUT.bushes.map((b) => ({ ...b }));
+    this.streetLights = (MARKET_LAYOUT.streetLights || []).map((l) => ({ ...l }));
 
     for (const s of this.stalls) {
       this.obstacles.push({
@@ -85,6 +88,15 @@ export class Market {
         x: b.x,
         y: b.y,
         radius: b.radius
+      });
+    }
+
+    for (const lamp of this.streetLights) {
+      this.obstacles.push({
+        shape: 'circle',
+        x: lamp.x,
+        y: lamp.y,
+        radius: lamp.radius
       });
     }
 
@@ -232,7 +244,7 @@ export class Market {
     }
   }
 
-  renderStructures(ctx, camera, assets) {
+  renderStructures(ctx, camera, assets, streetLightsOn = false) {
     renderRuralProps(ctx, this.ruralProps, camera, assets);
     renderBushes(ctx, this.bushes, camera, assets);
     renderMarketStalls(ctx, this.stalls, camera, assets);
@@ -241,6 +253,7 @@ export class Market {
       this.teaStall.renderStall(ctx, assets);
     }
 
+    renderStreetLights(ctx, this.streetLights, camera, assets, streetLightsOn);
     renderTreeTrunks(ctx, this.trees, camera);
   }
 

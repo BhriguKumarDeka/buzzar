@@ -111,3 +111,18 @@ export function renderTreeCanopies(ctx, trees, camera, assets, player) {
     ctx.restore();
   }
 }
+
+export function renderStreetLights(ctx, streetLights, camera, assets, streetLightsOn = false) {
+  const sprite = streetLightsOn ? 'street_lamp_on' : 'street_lamp_off';
+  for (let i = 0; i < streetLights.length; i++) {
+    const lamp = streetLights[i];
+    if (!camera.isVisible(lamp.x, lamp.y, 70)) continue;
+    ctx.save();
+    ctx.fillStyle = 'rgba(20, 14, 8, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(lamp.x + 5, lamp.y + 6, 12, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    assets.drawSprite(ctx, sprite, lamp.x, lamp.y - 6, 52, 52, 0);
+    ctx.restore();
+  }
+}

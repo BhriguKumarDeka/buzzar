@@ -15,6 +15,8 @@ export class AudioManager {
     this.buzzGain = null;
     this.musicTimer = null;
     this.musicStep = 0;
+    this.upbeatEl = null;
+    this.upbeatSource = null;
     this.isPlayingMusic = false;
     this.musicPaused = false;
   }
@@ -87,9 +89,15 @@ export class AudioManager {
   }
 
   updateSettings(partial) {
+    const prevTrack = this.settings.musicTrack || 'classic';
     this.settings = { ...this.settings, ...partial };
     this.storage.setAudioSettings(this.settings);
     this.applySettings();
+
+    const nextTrack = this.settings.musicTrack || 'classic';
+    if (this.isPlayingMusic && nextTrack !== prevTrack) {
+      this.restartActiveTrack();
+    }
   }
 
   getSettings() {
@@ -99,6 +107,41 @@ export class AudioManager {
   setMusicPaused(paused) {
     this.musicPaused = paused;
     this.applySettings();
+    if (this.upbeatEl) {
+      if (paused || !this.isPlayingMusic || (this.settings.musicTrack || 'classic') !== 'upbeat') {
+        this.upbeatEl.pause();
+      } else if (this.settings.musicEnabled) {
+        this.upbeatEl.play().catch(() => {});
+      }
+    }
+  }
+
+  initUpbeatTrack() {
+    if (this.upbeatEl) return;
+    const el = new Audio('./assets/audio/bazaar_upbeat.mp3');
+    el.loop = true;
+    el.preload = 'auto';
+    el.crossOrigin = 'anonymous';
+    try {
+      this.upbeatSource = this.ctx.createMediaElementSource(el);
+      this.upbeatSource.connect(this.musicGain);
+    } catch {
+      // Fallback if Web Audio element routing fails
+      el.volume = Math.max(0, Math.min(1, (this.settings.masterVolume || 0.7) * 0.45));
+    }
+    this.upbeatEl = el;
+  }
+
+  restartActiveTrack() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    if (this.upbeatEl) {
+      this.upbeatEl.pause();
+    }
+    this.isPlayingMusic = false;
+    this.startMusic();
   }
 
   setBuzzLevel(speedRatio, active) {
@@ -115,6 +158,17 @@ export class AudioManager {
     this.setMusicPaused(false);
     if (this.isPlayingMusic) return;
     this.isPlayingMusic = true;
+
+    const track = this.settings.musicTrack || 'classic';
+    if (track === 'upbeat') {
+      this.initUpbeatTrack();
+      if (this.upbeatEl && this.settings.musicEnabled && !this.musicPaused) {
+        this.upbeatEl.currentTime = 0;
+        this.upbeatEl.play().catch(() => {});
+      }
+      return;
+    }
+
     // Playful Indian pentatonic / raga-inspired sitar-marimba groove
     const melody = [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33];
     const bass = [130.81, 130.81, 196.0, 130.81, 174.61, 174.61, 196.0, 130.81];
@@ -163,6 +217,10 @@ export class AudioManager {
     if (this.musicTimer) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;
+    }
+    if (this.upbeatEl) {
+      this.upbeatEl.pause();
+      this.upbeatEl.currentTime = 0;
     }
   }
 

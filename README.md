@@ -28,7 +28,10 @@ Play as a mischievous honeybee causing mayhem in a lively rural Indian bazaar:
   - **Royal Honey Drop**: Boosts flight speed and grants free unlimited dashes for `5.5s`.
   - **Neem Leaf Charm**: Drops Panic by `35%` and silences wing buzz for `6.5s`.
 - **Bazaar Rush (`01:30`)**: Survive `90` seconds to enter high-risk Chaos Mode with denser crowds, faster catchers, up to `12x` Chaos multiplier, and `1.5x` points.
-- **Day / Night Cycle**: Smooth `120s` progression through Morning, Sunset, Lantern Night, and Dawn with warm radial lantern cutouts around the Bee, Chai Tapri, and stalls.
+- **Origin Story Slideshow (`STORY`)**: 4-panel pixel-art intro telling how Aarav built the Buzzar Bee to keep real honeybees safe.
+- **Field Guide (`GUIDE`)**: Character portraits and breakdowns of every threat, ally, power-up, and prop.
+- **Dual Music Tracks**: Switch anytime between **Classic** (procedural sitar/marimba) and **Upbeat** (`bazaar_upbeat.mp3`) in Audio Settings.
+- **Day / Night Cycle & Street Lamps**: Smooth `120s` progression through Morning, Sunset, deep Nightfall (`0.78` darkness), and Dawn with 8 iron street lamps that light up road corridors alongside Chai Tapri and Bee glow pools.
 
 For detailed release updates, see [PATCH_NOTES.md](PATCH_NOTES.md).
 

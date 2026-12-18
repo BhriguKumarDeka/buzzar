@@ -86,7 +86,12 @@ export class Renderer {
     if (fruitVendorSystem) {
       fruitVendorSystem.renderSplats(ctx, this.camera, this.assets);
     }
-    market.renderStructures(ctx, this.camera, this.assets);
+    market.renderStructures(
+      ctx,
+      this.camera,
+      this.assets,
+      Boolean(lightingState && lightingState.streetLightsOn)
+    );
 
     if (powerUpSystem) {
       powerUpSystem.render(ctx, this.camera, this.assets);
@@ -194,18 +199,23 @@ export class Renderer {
       lctx.fill();
     };
 
-    cutLight(player.x, player.y, 185, 0.92);
+    cutLight(player.x, player.y, 152, 0.9);
     if (market.teaStall) {
-      cutLight(market.teaStall.x, market.teaStall.y, 195, 0.85);
+      cutLight(market.teaStall.centerX, market.teaStall.centerY, 175, 0.86);
+    }
+    if (lightingState.streetLightsOn) {
+      for (const lamp of market.streetLights || []) {
+        cutLight(lamp.x, lamp.y - 12, 168, 0.93);
+      }
     }
     for (const stall of market.stalls || []) {
-      cutLight(stall.x, stall.y, 155, 0.72);
+      cutLight(stall.x, stall.y, 130, 0.65);
     }
     lctx.restore();
 
     ctx.drawImage(lCanvas, 0, 0);
 
-    // Soft warm amber lantern glow around Bee & Chai Tapri at dusk/night
+    // Soft warm amber lantern glow around Bee, Chai Tapri, and lit street lamps at dusk/night
     if (lightingState.warmGlow > 0.05) {
       ctx.save();
       const drawWarmBloom = (worldX, worldY, radiusWorld, alpha) => {
@@ -219,9 +229,21 @@ export class Renderer {
         ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
         ctx.fill();
       };
-      drawWarmBloom(player.x, player.y, 115, 0.14 * lightingState.warmGlow);
+      drawWarmBloom(player.x, player.y, 105, 0.14 * lightingState.warmGlow);
       if (market.teaStall) {
-        drawWarmBloom(market.teaStall.x, market.teaStall.y, 145, 0.22 * lightingState.warmGlow);
+        drawWarmBloom(
+          market.teaStall.centerX,
+          market.teaStall.centerY,
+          140,
+          0.22 * lightingState.warmGlow
+        );
+      }
+      if (lightingState.streetLightsOn) {
+        for (const lamp of market.streetLights || []) {
+          if (this.camera.isVisible(lamp.x, lamp.y, 180)) {
+            drawWarmBloom(lamp.x, lamp.y - 14, 150, 0.26 * lightingState.warmGlow);
+          }
+        }
       }
       ctx.restore();
     }

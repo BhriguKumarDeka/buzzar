@@ -93,6 +93,9 @@ export class Game {
     this.ui.syncSettings(this.audio.getSettings());
     this.syncBestRecords();
     this.ui.showScreen(GAME_STATES.MENU);
+    if (!this.storage.hasSeenIntro()) {
+      this.ui.openIntro();
+    }
     this.bindMenuKeyboardShortcut();
     this.loop.start();
   }
@@ -108,6 +111,7 @@ export class Game {
   bindMenuKeyboardShortcut() {
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'Enter') return;
+      if (this.state === GAME_STATES.MENU && this.ui.isMenuSubOverlayOpen()) return;
       if (this.state === GAME_STATES.MENU || this.state === GAME_STATES.GAME_OVER) {
         e.preventDefault();
         this.audio.unlock();
@@ -261,6 +265,9 @@ export class Game {
       onSettingsChange: (partial) => {
         this.audio.updateSettings(partial);
         this.ui.syncSettings(this.audio.getSettings());
+      },
+      onIntroComplete: () => {
+        this.storage.markIntroSeen();
       }
     });
   }

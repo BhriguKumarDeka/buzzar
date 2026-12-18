@@ -1,9 +1,12 @@
 # Patch Notes
 
-## V1.1 — Bazaar Threats, Field Guide & Rush Mode
+## V1.1 — Bazaar Threats, Origin Story, Night Lamps & Field Guide
 
 ### New Features
-- **Field Guide (`GUIDE` on Main Menu)**: Added a dedicated timber-and-parchment Field Guide explaining the core objective, all bazaar threats (Bee Catchers, Dadaji, Phalwala Fruit Cart, Market Hounds), Banyan Tree stealth, power-ups, Bazaar Rush, and the Day/Night cycle.
+- **Origin Story Comic Slideshow (`STORY` & First Launch)**: Added an interactive 4-panel pixel-art origin comic introducing Aarav, the Catchers' invasion of the bazaar, and the creation of the remote-controlled **Buzzar Bee**. Plays automatically on first visit and can be replayed anytime via the **STORY** button on the Main Menu.
+- **Field Guide (`GUIDE` on Main Menu)**: Added a scrollable timber-and-parchment Field Guide featuring character & prop pixel-art portraits (`Bee`, `Shoppers`, `Dadaji`, `Catchers`, `Phalwala`, `Market Hounds`, `Banyan Tree`, `Chai Tapri`, `Street Lamp`, `Royal Honey`, `Neem Charm`) without overflowing the frame.
+- **Secondary Upbeat Music Track (`CLASSIC` / `UPBEAT`)**: Added a Music Track selector in **Audio Settings** (Main Menu & Pause) letting players toggle between the original procedural **Classic Bazaar** loop and the new festive **Upbeat Bazaar** track (`bazaar_upbeat.mp3`).
+- **Night Bazaar Street Lamps & Darker Nightfall**: Added 8 iron **Street Lamps** along bazaar crossroads that illuminate automatically at dusk/night, paired with deeper night darkness (`0.78`) outside warm lamp pools for added nighttime tension and difficulty.
 - **Panic Threshold & Hound Hunt Stealth Mode**:
   - Added a live **PANIC** bar (`0%–100%`) to the top HUD fueled by stinging shoppers and chain-reaction panics.
   - Reaching `100%` triggers **HOUND HUNT**: the camera zooms in (`1.38x`) for tighter tension and catchers unleash two **Market Hounds** (`Dog.js`) that track your wing buzz radius (`dashed ring`).

@@ -1,14 +1,52 @@
 import { GAME_STATES } from '../core/GameState.js';
 
+const INTRO_SLIDES = [
+  {
+    img: './assets/story/slide_1.jpg',
+    title: '1. Meet Aarav',
+    caption:
+      'Aarav is a 16-year-old tinkerer, coder, and mischief-maker working late in his lamp-lit workshop beside the neighborhood bazaar.'
+  },
+  {
+    img: './assets/story/slide_2.jpg',
+    title: '2. Catchers Invade the Bazaar',
+    caption:
+      'Burly Bee Catchers marched into the bustling street market with nets and spray canisters, driving real honeybees away from the flower stalls.'
+  },
+  {
+    img: './assets/story/slide_3.jpg',
+    title: '3. The Buzzar Bee Prototype',
+    caption:
+      'Aarav drafted a blueprint and built the Buzzar Bee — a turbo remote-controlled golden bee drone engineered for sweet payback.'
+  },
+  {
+    img: './assets/story/slide_4.jpg',
+    title: '4. Ready to Cause Chaos',
+    caption:
+      'Now Aarav pilots the Buzzar Bee live — stinging shoppers, spilling scalding chai, dodging nets & hounds, and keeping the real bees safe!'
+  }
+];
+
 /**
- * Manages Main Menu, Pause Modal, and Game Over Run Summary overlays.
+ * Manages Main Menu, Intro Comic Slideshow, Field Guide, Pause Modal, and Game Over overlays.
  */
 export class Screens {
   constructor() {
     this.menuScreen = document.getElementById('menu-screen');
+    this.introScreen = document.getElementById('intro-screen');
     this.guideScreen = document.getElementById('guide-screen');
     this.pauseScreen = document.getElementById('pause-screen');
     this.gameOverScreen = document.getElementById('gameover-screen');
+
+    this.introSlideImg = document.getElementById('intro-slide-img');
+    this.introSlideTitle = document.getElementById('intro-slide-title');
+    this.introSlideCaption = document.getElementById('intro-slide-caption');
+    this.introCounter = document.getElementById('intro-slide-counter');
+    this.introDots = Array.from(document.querySelectorAll('#intro-dots .intro-dot'));
+    this.introPrevBtn = document.getElementById('btn-intro-prev');
+    this.introNextBtn = document.getElementById('btn-intro-next');
+    this.introIndex = 0;
+    this.onIntroComplete = null;
 
     this.menuBestScore = document.getElementById('menu-best-score');
     this.menuBestCombo = document.getElementById('menu-best-combo');
@@ -25,15 +63,36 @@ export class Screens {
     this.statTime = document.getElementById('stat-time');
   }
 
-  bindActions({ onPlay, onResume, onRestart, onMainMenu }) {
+  bindActions({ onPlay, onResume, onRestart, onMainMenu, onIntroComplete }) {
+    this.onIntroComplete = onIntroComplete || null;
     document.getElementById('btn-play').addEventListener('click', () => onPlay?.());
     document.getElementById('btn-guide')?.addEventListener('click', () => this.openGuide());
     document.getElementById('btn-guide-back')?.addEventListener('click', () => this.closeGuide());
+    document.getElementById('btn-story')?.addEventListener('click', () => this.openIntro());
+
+    document.getElementById('btn-intro-skip')?.addEventListener('click', () => this.closeIntro());
+    this.introPrevBtn?.addEventListener('click', () => this.stepIntro(-1));
+    this.introNextBtn?.addEventListener('click', () => this.stepIntro(1));
+
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape' && this.guideScreen && !this.guideScreen.classList.contains('hidden')) {
+      if (this.isIntroOpen()) {
+        if (e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          this.stepIntro(1);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          this.stepIntro(-1);
+        } else if (e.code === 'Escape') {
+          e.preventDefault();
+          this.closeIntro();
+        }
+        return;
+      }
+      if (e.code === 'Escape' && this.isGuideOpen()) {
         this.closeGuide();
       }
     });
+
     document.getElementById('btn-resume').addEventListener('click', () => onResume?.());
     document.getElementById('btn-pause-restart').addEventListener('click', () => onRestart?.());
     document.getElementById('btn-pause-menu').addEventListener('click', () => onMainMenu?.());
@@ -41,8 +100,67 @@ export class Screens {
     document.getElementById('btn-go-menu').addEventListener('click', () => onMainMenu?.());
   }
 
+  isIntroOpen() {
+    return Boolean(this.introScreen && !this.introScreen.classList.contains('hidden'));
+  }
+
+  isGuideOpen() {
+    return Boolean(this.guideScreen && !this.guideScreen.classList.contains('hidden'));
+  }
+
+  isSubOverlayOpen() {
+    return this.isIntroOpen() || this.isGuideOpen();
+  }
+
+  openIntro() {
+    this.introIndex = 0;
+    this.renderIntroSlide();
+    this.menuScreen.classList.add('hidden');
+    this.guideScreen?.classList.add('hidden');
+    this.introScreen?.classList.remove('hidden');
+  }
+
+  stepIntro(delta) {
+    const next = this.introIndex + delta;
+    if (next < 0) return;
+    if (next >= INTRO_SLIDES.length) {
+      this.closeIntro();
+      return;
+    }
+    this.introIndex = next;
+    this.renderIntroSlide();
+  }
+
+  closeIntro() {
+    this.introScreen?.classList.add('hidden');
+    this.menuScreen.classList.remove('hidden');
+    this.onIntroComplete?.();
+  }
+
+  renderIntroSlide() {
+    const slide = INTRO_SLIDES[this.introIndex];
+    if (!slide) return;
+    if (this.introSlideImg) this.introSlideImg.src = slide.img;
+    if (this.introSlideTitle) this.introSlideTitle.textContent = slide.title;
+    if (this.introSlideCaption) this.introSlideCaption.textContent = slide.caption;
+    if (this.introCounter) {
+      this.introCounter.textContent = `${this.introIndex + 1} / ${INTRO_SLIDES.length}`;
+    }
+    this.introDots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === this.introIndex);
+    });
+    if (this.introPrevBtn) {
+      this.introPrevBtn.disabled = this.introIndex === 0;
+    }
+    if (this.introNextBtn) {
+      this.introNextBtn.textContent =
+        this.introIndex === INTRO_SLIDES.length - 1 ? 'TO BAZAAR' : 'NEXT';
+    }
+  }
+
   openGuide() {
     this.menuScreen.classList.add('hidden');
+    this.introScreen?.classList.add('hidden');
     this.guideScreen?.classList.remove('hidden');
   }
 
@@ -53,6 +171,7 @@ export class Screens {
 
   showState(state) {
     this.menuScreen.classList.toggle('hidden', state !== GAME_STATES.MENU);
+    this.introScreen?.classList.add('hidden');
     this.guideScreen?.classList.add('hidden');
     this.pauseScreen.classList.toggle('hidden', state !== GAME_STATES.PAUSED);
     this.gameOverScreen.classList.toggle('hidden', state !== GAME_STATES.GAME_OVER);

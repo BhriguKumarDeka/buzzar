@@ -94,7 +94,7 @@ export const MARKET_LAYOUT = {
   flowers: [
     { x: 295, y: 335 },
     { x: 645, y: 325 },
-    { x: 1275, y: 325 },
+    { x: 1275, y: 295 },
     { x: 1625, y: 335 },
     { x: 265, y: 640 },
     { x: 765, y: 640 },
@@ -125,11 +125,23 @@ export const MARKET_LAYOUT = {
     { x: 960, y: 185 }
   ],
 
-  // Phalwala Fruit Vendors stationed beside fruit sheds and thela pushcarts
+  // Phalwala Fruit Vendors stationed cleanly alongside fruit sheds and thela pushcarts
   fruitVendorSpawns: [
-    { x: 545, y: 145 },
-    { x: 1405, y: 830 },
-    { x: 640, y: 155 }
+    { x: 545, y: 185 },
+    { x: 1418, y: 805 },
+    { x: 695, y: 182 }
+  ],
+
+  // Bazaar iron street lamps that automatically illuminate at dusk & night
+  streetLights: [
+    { x: 405, y: 545, radius: 10 },
+    { x: 405, y: 735, radius: 10 },
+    { x: 715, y: 455, radius: 10 },
+    { x: 1175, y: 450, radius: 10 },
+    { x: 720, y: 835, radius: 10 },
+    { x: 1195, y: 745, radius: 10 },
+    { x: 1545, y: 550, radius: 10 },
+    { x: 1545, y: 732, radius: 10 }
   ],
 
   // Power-up spawn intersections

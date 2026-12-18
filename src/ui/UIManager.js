@@ -38,6 +38,14 @@ export class UIManager {
     );
   }
 
+  openIntro() {
+    this.screens.openIntro();
+  }
+
+  isMenuSubOverlayOpen() {
+    return this.screens.isSubOverlayOpen();
+  }
+
   updateBestScore(bestScore, highestCombo = 1, totalRuns = 0) {
     this.hud.updateBestScore(bestScore);
     this.screens.updateBestScore(bestScore, highestCombo, totalRuns);

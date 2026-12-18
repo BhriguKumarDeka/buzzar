@@ -122,6 +122,8 @@
     "fruit_pomegranate": { "sheet": "v1_1_items.png", "x": 512, "y": 0, "w": 256, "h": 256 },
     "fruit_splat": { "sheet": "v1_1_items.png", "x": 768, "y": 0, "w": 256, "h": 256 },
     "powerup_honey": { "sheet": "v1_1_items.png", "x": 0, "y": 256, "w": 256, "h": 256 },
-    "powerup_neem": { "sheet": "v1_1_items.png", "x": 256, "y": 256, "w": 256, "h": 256 }
+    "powerup_neem": { "sheet": "v1_1_items.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "street_lamp_off": { "sheet": "v1_1_items.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "street_lamp_on": { "sheet": "v1_1_items.png", "x": 768, "y": 256, "w": 256, "h": 256 }
   }
 }

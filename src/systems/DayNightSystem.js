@@ -41,35 +41,38 @@ export class DayNightSystem {
 
     // Morning / Midday (0.0 -> 0.35): bright sunlit
     if (t < 0.35) {
-      return { phase: this.currentPhase, darkness: 0, tintRgb: '255, 220, 140', warmGlow: 0 };
+      return { phase: this.currentPhase, darkness: 0, tintRgb: '255, 220, 140', warmGlow: 0, streetLightsOn: false };
     }
-    // Sunset (0.35 -> 0.55): warm golden-orange dusk
+    // Sunset (0.35 -> 0.55): warm golden-orange dusk deepening into twilight
     if (t < 0.55) {
       const k = Math.sin(((t - 0.35) / 0.2) * Math.PI);
-      const nightRamp = Math.max(0, (t - 0.45) / 0.1) * 0.26;
+      const nightRamp = Math.max(0, (t - 0.44) / 0.11) * 0.42;
       return {
         phase: this.currentPhase,
-        darkness: Math.min(0.45, k * 0.22 + nightRamp),
-        tintRgb: t > 0.48 ? '45, 28, 72' : '195, 86, 36',
-        warmGlow: 0.45 + nightRamp
+        darkness: Math.min(0.6, k * 0.24 + nightRamp),
+        tintRgb: t > 0.47 ? '28, 20, 58' : '195, 86, 36',
+        warmGlow: 0.45 + nightRamp,
+        streetLightsOn: t >= 0.45
       };
     }
-    // Lantern Night (0.55 -> 0.85): deep indigo night with bright lantern light pools
+    // Lantern Night (0.55 -> 0.85): deep indigo night increasing challenge outside street light pools
     if (t < 0.85) {
       return {
         phase: this.currentPhase,
-        darkness: 0.52,
-        tintRgb: '16, 24, 58',
-        warmGlow: 1.0
+        darkness: 0.78,
+        tintRgb: '10, 16, 44',
+        warmGlow: 1.0,
+        streetLightsOn: true
       };
     }
     // Dawn (0.85 -> 1.0): cool night fading smoothly back to morning
     const f = 1 - (t - 0.85) / 0.15;
     return {
       phase: this.currentPhase,
-      darkness: 0.52 * f,
-      tintRgb: '48, 38, 78',
-      warmGlow: f
+      darkness: 0.78 * f,
+      tintRgb: '42, 34, 74',
+      warmGlow: f,
+      streetLightsOn: f > 0.35
     };
   }
 }

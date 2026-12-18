@@ -16,6 +16,7 @@ export class Settings {
       document.getElementById('menu-music'),
       document.getElementById('pause-music')
     ];
+    this.trackButtons = Array.from(document.querySelectorAll('.track-choice-btn'));
   }
 
   onChange(handler) {
@@ -34,6 +35,12 @@ export class Settings {
         handler?.({ musicEnabled: e.target.checked });
       });
     }
+    for (const btn of this.trackButtons) {
+      btn.addEventListener('click', () => {
+        const track = btn.dataset.track === 'upbeat' ? 'upbeat' : 'classic';
+        handler?.({ musicTrack: track });
+      });
+    }
   }
 
   sync(settings) {
@@ -45,6 +52,10 @@ export class Settings {
     for (const el of this.musicInputs) {
       el.checked = Boolean(settings.musicEnabled);
       this.syncChipUI(el, settings.musicEnabled);
+    }
+    const activeTrack = settings.musicTrack === 'upbeat' ? 'upbeat' : 'classic';
+    for (const btn of this.trackButtons) {
+      btn.classList.toggle('is-active', btn.dataset.track === activeTrack);
     }
   }
 
