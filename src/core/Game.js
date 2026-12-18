@@ -151,6 +151,20 @@ export class Game {
       }
       this.audio.playShopperReaction();
     });
+    this.eventBus.on(EVENTS.VENDOR_STUNG, ({ viaDash }) => {
+      if (!viaDash) {
+        this.audio.playSting(true, this.scoring.combo);
+        this.renderer.triggerImpactFlash('255, 193, 7', 0.2, 3.8);
+      }
+      this.audio.playShopperReaction();
+    });
+    this.eventBus.on(EVENTS.CATCHER_STUNG, ({ viaDash }) => {
+      if (!viaDash) {
+        this.audio.playSting(true, this.scoring.combo);
+        this.renderer.triggerImpactFlash('128, 216, 255', 0.22, 3.8);
+      }
+      this.audio.playCatcherDetect();
+    });
     this.eventBus.on(EVENTS.DASH_STARTED, () => this.audio.playDash());
     this.eventBus.on(EVENTS.DASH_HIT, ({ hitCount }) => {
       this.audio.playDashHit(hitCount);
@@ -167,6 +181,11 @@ export class Game {
       this.renderer.triggerImpactFlash('105, 240, 174', 0.25, 3.2);
     });
     this.eventBus.on(EVENTS.CATCHER_DETECTED_PLAYER, () => this.audio.playCatcherDetect());
+    this.eventBus.on(EVENTS.CATCHER_SPAWNED, () => {
+      this.audio.playNewCatcherTune();
+      this.ui.showToast('NEW NETTER ENTERED!', 'danger');
+    });
+    this.eventBus.on(EVENTS.DOG_BARK, () => this.audio.playDogBark());
     this.eventBus.on(EVENTS.CATCHER_WINDUP, () => {
       this.renderer.triggerImpactFlash('255, 82, 82', 0.22, 3.8);
     });
@@ -213,7 +232,7 @@ export class Game {
       const msg = type === 'honey' ? 'ROYAL HONEY! FREE DASHES!' : 'NEEM CHARM! QUIET WINGS!';
       this.ui.showToast(msg, 'good');
     });
-    this.eventBus.on(EVENTS.PLAYER_CAUGHT, () => this.onPlayerCaught());
+    this.eventBus.on(EVENTS.PLAYER_CAUGHT, (payload) => this.onPlayerCaught(payload));
   }
 
   bindUIEvents() {
@@ -334,7 +353,7 @@ export class Game {
     this.ui.showScreen(GAME_STATES.MENU);
   }
 
-  onPlayerCaught() {
+  onPlayerCaught(payload = {}) {
     if (this.state === GAME_STATES.CAPTURING || this.state === GAME_STATES.GAME_OVER) return;
     this.state = GAME_STATES.CAPTURING;
     this.captureTimer = this.captureDuration;
@@ -355,7 +374,8 @@ export class Game {
       7,
       0.7
     );
-    this.effects.spawnPopup(this.player.x, this.player.y - 34, 'NETTED!', '#ff5252', 1.45, 1.3);
+    const label = payload?.source === 'dog' ? 'CHOMPED!' : 'NETTED!';
+    this.effects.spawnPopup(this.player.x, this.player.y - 34, label, '#ff5252', 1.45, 1.3);
   }
 
   finishCaptureSequence() {
@@ -447,7 +467,9 @@ export class Game {
       this.shopperSystem.shoppers,
       this.collision,
       this.effects,
-      this.camera
+      this.camera,
+      this.fruitVendorSystem.vendors,
+      this.catcherSystem.catchers
     );
     this.panicSystem.update(dt, this.shopperSystem.shoppers, this.effects);
     this.nectarSystem.update(dt, this.player, this.market.flowers, this.collision, this.effects);

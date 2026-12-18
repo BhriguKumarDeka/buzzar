@@ -24,7 +24,21 @@ export class FruitVendor {
     this.windupTimer = 0;
     this.throwAnimTimer = 0;
     this.cooldownTimer = 0;
+    this.stungCooldownTimer = 0;
     this.animTime = Math.random() * 6;
+  }
+
+  sting(beeX, beeY) {
+    if (this.stungCooldownTimer > 0) return false;
+    this.stungCooldownTimer = 1.05;
+    this.angle = Math.atan2(beeY - this.y, beeX - this.x);
+    this.agitate();
+    if (this.state === VENDOR_STATES.IDLE || this.state === VENDOR_STATES.AGITATED) {
+      this.state = VENDOR_STATES.WINDUP;
+      this.windupTimer = GAME_CONFIG.fruitVendor.windupDuration * 0.85;
+      this.cooldownTimer = 0;
+    }
+    return true;
   }
 
   agitate() {
@@ -37,6 +51,9 @@ export class FruitVendor {
   update(dt, player, shoppers, onThrowProjectile) {
     this.animTime += dt;
 
+    if (this.stungCooldownTimer > 0) {
+      this.stungCooldownTimer = Math.max(0, this.stungCooldownTimer - dt);
+    }
     if (this.cooldownTimer > 0) {
       this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
     }

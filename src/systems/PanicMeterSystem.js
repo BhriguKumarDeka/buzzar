@@ -1,4 +1,5 @@
 import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
+import { BEE_STATES } from '../entities/Bee.js';
 import { Dog, DOG_STATES } from '../entities/Dog.js';
 import { MARKET_LAYOUT } from '../world/MarketLayout.js';
 
@@ -30,6 +31,14 @@ export class PanicMeterSystem {
       if (!this.huntActive) {
         this.addPanic(GAME_CONFIG.panicThreshold.perPanicSpread);
       }
+    });
+
+    this.eventBus.on(EVENTS.VENDOR_STUNG, () => {
+      this.addPanic(this.huntActive ? 4 : 8);
+    });
+
+    this.eventBus.on(EVENTS.CATCHER_STUNG, () => {
+      this.addPanic(this.huntActive ? 4 : 9);
     });
   }
 
@@ -117,7 +126,9 @@ export class PanicMeterSystem {
 
     for (let i = this.dogs.length - 1; i >= 0; i--) {
       const dog = this.dogs[i];
-      dog.update(dt, player, market.obstacles);
+      dog.update(dt, player, market.obstacles, (d) => {
+        this.eventBus.emit(EVENTS.DOG_BARK, { x: d.x, y: d.y });
+      });
       collisionSystem.resolveObstacles(dog, market.obstacles);
 
       if (dog.doneRetreating) {
@@ -128,25 +139,21 @@ export class PanicMeterSystem {
       if (
         dog.state === DOG_STATES.LUNGE &&
         !dog.lungeHitEvaluated &&
-        player.canAct() &&
+        player.state !== BEE_STATES.CAUGHT &&
         !player.isHiddenInTree
       ) {
-        const hitDist = player.radius + dog.radius + 8;
+        const hitDist = player.radius + dog.radius + 9;
         if (Math.hypot(player.x - dog.x, player.y - dog.y) <= hitDist) {
           dog.lungeHitEvaluated = true;
-          player.stun(0.7);
-          const dx = player.x - dog.x;
-          const dy = player.y - dog.y;
-          const len = Math.hypot(dx, dy) || 1;
-          player.vx = (dx / len) * 290;
-          player.vy = (dy / len) * 290;
-          effects.spawnRing(dog.x, dog.y, 12, 160, '#ff5252', 3.5, 0.45);
-          effects.spawnPopup(player.x, player.y - 28, 'WOOF! BUSTED!', '#ff5252', 1.2, 1.0);
-          camera.shake(10, 0.24);
-          // Loud bark alerts nearby catchers toward the bee!
-          if (catcherSystem && catcherSystem.alertAllToward) {
-            catcherSystem.alertAllToward(player.x, player.y);
-          }
+          player.state = BEE_STATES.CAUGHT;
+          effects.spawnRing(dog.x, dog.y, 12, 160, '#ff5252', 4, 0.5);
+          this.eventBus.emit(EVENTS.DOG_BARK, { x: dog.x, y: dog.y });
+          this.eventBus.emit(EVENTS.PLAYER_CAUGHT, {
+            source: 'dog',
+            dog,
+            x: player.x,
+            y: player.y
+          });
         }
       }
     }

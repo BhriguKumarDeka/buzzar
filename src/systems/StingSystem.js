@@ -1,19 +1,21 @@
 import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
 import { BEE_STATES } from '../entities/Bee.js';
+import { CATCHER_STATES } from '../entities/BeeCatcher.js';
 import { SHOPPER_STATES } from '../entities/Shopper.js';
 
 /**
- * Resolves automatic contact stings on shopper bump and swept Sting Dash multi-hit attacks.
+ * Resolves automatic contact stings and swept Sting Dash multi-hit attacks across shoppers,
+ * Phalwala fruit vendors, and Bee Catchers.
  */
 export class StingSystem {
   constructor(eventBus) {
     this.eventBus = eventBus;
   }
 
-  update(player, shoppers, collisionSystem, effects, camera) {
+  update(player, shoppers, collisionSystem, effects, camera, vendors = [], catchers = []) {
     if (!player.canAct()) return;
 
-    // 1. Active Sting Dash (Space) swept multi-hit window — slices through crowds
+    // 1. Active Sting Dash (Space) swept multi-hit window — slices through shoppers, vendors & catchers
     if (player.isDashHitboxActive()) {
       for (let i = 0; i < shoppers.length; i++) {
         const s = shoppers[i];
@@ -51,10 +53,74 @@ export class StingSystem {
           });
         }
       }
+
+      for (let i = 0; i < vendors.length; i++) {
+        const v = vendors[i];
+        const key = `v_${v.id}`;
+        if (player.dashHitShoppers.has(key)) continue;
+        if (
+          collisionSystem.segmentCircleOverlap(
+            player.prevX,
+            player.prevY,
+            player.x,
+            player.y,
+            GAME_CONFIG.player.dashHitRadius,
+            v.x,
+            v.y,
+            v.radius
+          ) &&
+          v.sting(player.x, player.y)
+        ) {
+          player.dashHitShoppers.add(key);
+          player.dashHitCount += 1;
+          effects.emitDashHit(v.x, v.y);
+          camera.shake(8, 0.16);
+          this.eventBus.emit(EVENTS.DASH_HIT, { hitCount: player.dashHitCount, x: v.x, y: v.y });
+          this.eventBus.emit(EVENTS.VENDOR_STUNG, {
+            vendor: v,
+            viaDash: true,
+            hitCount: player.dashHitCount,
+            x: v.x,
+            y: v.y
+          });
+        }
+      }
+
+      for (let i = 0; i < catchers.length; i++) {
+        const c = catchers[i];
+        const key = `c_${c.id}`;
+        if (player.dashHitShoppers.has(key) || c.state === CATCHER_STATES.SWIPE) continue;
+        if (
+          collisionSystem.segmentCircleOverlap(
+            player.prevX,
+            player.prevY,
+            player.x,
+            player.y,
+            GAME_CONFIG.player.dashHitRadius,
+            c.x,
+            c.y,
+            c.radius
+          ) &&
+          c.stingReaction(player.x, player.y)
+        ) {
+          player.dashHitShoppers.add(key);
+          player.dashHitCount += 1;
+          effects.emitDashHit(c.x, c.y);
+          camera.shake(9, 0.18);
+          this.eventBus.emit(EVENTS.DASH_HIT, { hitCount: player.dashHitCount, x: c.x, y: c.y });
+          this.eventBus.emit(EVENTS.CATCHER_STUNG, {
+            catcher: c,
+            viaDash: true,
+            hitCount: player.dashHitCount,
+            x: c.x,
+            y: c.y
+          });
+        }
+      }
       return;
     }
 
-    // 2. Automatic contact sting when flying into / hitting a shopper
+    // 2. Automatic contact sting when flying into / hitting a character
     if (
       player.state === BEE_STATES.DASHING ||
       player.state === BEE_STATES.RECOVERING ||
@@ -65,7 +131,6 @@ export class StingSystem {
 
     for (let i = 0; i < shoppers.length; i++) {
       const s = shoppers[i];
-      // Avoid re-stinging a shopper already reeling from an immediate sting
       if (s.state === SHOPPER_STATES.STUNG) continue;
 
       if (
@@ -91,7 +156,71 @@ export class StingSystem {
             y: s.y
           });
         }
-        break;
+        return;
+      }
+    }
+
+    for (let i = 0; i < vendors.length; i++) {
+      const v = vendors[i];
+      if (v.stungCooldownTimer > 0) continue;
+      if (
+        collisionSystem.segmentCircleOverlap(
+          player.prevX,
+          player.prevY,
+          player.x,
+          player.y,
+          player.radius + 8,
+          v.x,
+          v.y,
+          v.radius
+        )
+      ) {
+        if (player.triggerContactSting(v.x, v.y) && v.sting(player.x, player.y)) {
+          effects.emitStingImpact(v.x, v.y);
+          camera.shake(7, 0.15);
+          this.eventBus.emit(EVENTS.VENDOR_STUNG, {
+            vendor: v,
+            viaDash: false,
+            x: v.x,
+            y: v.y
+          });
+        }
+        return;
+      }
+    }
+
+    for (let i = 0; i < catchers.length; i++) {
+      const c = catchers[i];
+      if (
+        c.stingCooldownTimer > 0 ||
+        c.state === CATCHER_STATES.SWIPE ||
+        c.state === CATCHER_STATES.WINDUP
+      ) {
+        continue;
+      }
+      if (
+        collisionSystem.segmentCircleOverlap(
+          player.prevX,
+          player.prevY,
+          player.x,
+          player.y,
+          player.radius + 8,
+          c.x,
+          c.y,
+          c.radius
+        )
+      ) {
+        if (player.triggerContactSting(c.x, c.y) && c.stingReaction(player.x, c.y)) {
+          effects.emitStingImpact(c.x, c.y);
+          camera.shake(8, 0.16);
+          this.eventBus.emit(EVENTS.CATCHER_STUNG, {
+            catcher: c,
+            viaDash: false,
+            x: c.x,
+            y: c.y
+          });
+        }
+        return;
       }
     }
   }

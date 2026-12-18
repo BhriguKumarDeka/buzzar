@@ -327,9 +327,17 @@ export class AudioManager {
   }
 
   playDogBark() {
-    this.playTone(230, 145, 0.1, 'sawtooth', 0.22, 0);
-    this.playNoiseBurst(0.08, 950, 0.16, 'bandpass');
-    this.playTone(280, 170, 0.09, 'sawtooth', 0.18, 0.09);
+    this.playTone(215, 120, 0.11, 'sawtooth', 0.25, 0);
+    this.playNoiseBurst(0.08, 920, 0.19, 'bandpass');
+    this.playTone(275, 140, 0.1, 'sawtooth', 0.22, 0.11);
+  }
+
+  playNewCatcherTune() {
+    // Classic playful warning sting when a fresh netter enters the bazaar
+    this.playTone(329.63, 329.63, 0.1, 'triangle', 0.2, 0);
+    this.playTone(392.0, 392.0, 0.1, 'triangle', 0.2, 0.09);
+    this.playTone(466.16, 466.16, 0.11, 'sawtooth', 0.16, 0.18);
+    this.playTone(659.25, 622.25, 0.24, 'triangle', 0.22, 0.28);
   }
 
   playHoundWhistle() {

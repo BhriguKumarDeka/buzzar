@@ -22,9 +22,9 @@ export class DayNightSystem {
     const t = (this.time % cycle) / cycle;
 
     let phase = 'Morning';
-    if (t >= 0.35 && t < 0.55) phase = 'Sunset';
-    else if (t >= 0.55 && t < 0.85) phase = 'Night';
-    else if (t >= 0.85) phase = 'Dawn';
+    if (t >= 0.25 && t < 0.4) phase = 'Sunset';
+    else if (t >= 0.4 && t < 0.88) phase = 'Night';
+    else if (t >= 0.88) phase = 'Dawn';
 
     if (phase !== this.currentPhase) {
       this.currentPhase = phase;
@@ -39,24 +39,24 @@ export class DayNightSystem {
     const cycle = GAME_CONFIG.dayNight.cycleSeconds;
     const t = (this.time % cycle) / cycle;
 
-    // Morning / Midday (0.0 -> 0.35): bright sunlit
-    if (t < 0.35) {
+    // Morning / Midday (0.0 -> 0.25): bright sunlit
+    if (t < 0.25) {
       return { phase: this.currentPhase, darkness: 0, tintRgb: '255, 220, 140', warmGlow: 0, streetLightsOn: false };
     }
-    // Sunset (0.35 -> 0.55): warm golden-orange dusk deepening into twilight
-    if (t < 0.55) {
-      const k = Math.sin(((t - 0.35) / 0.2) * Math.PI);
-      const nightRamp = Math.max(0, (t - 0.44) / 0.11) * 0.42;
+    // Sunset (0.25 -> 0.40): warm golden-orange dusk deepening into twilight
+    if (t < 0.4) {
+      const k = Math.sin(((t - 0.25) / 0.15) * Math.PI);
+      const nightRamp = Math.max(0, (t - 0.32) / 0.08) * 0.48;
       return {
         phase: this.currentPhase,
-        darkness: Math.min(0.6, k * 0.24 + nightRamp),
-        tintRgb: t > 0.47 ? '28, 20, 58' : '195, 86, 36',
+        darkness: Math.min(0.68, k * 0.24 + nightRamp),
+        tintRgb: t > 0.35 ? '28, 20, 58' : '195, 86, 36',
         warmGlow: 0.45 + nightRamp,
-        streetLightsOn: t >= 0.45
+        streetLightsOn: t >= 0.33
       };
     }
-    // Lantern Night (0.55 -> 0.85): deep indigo night increasing challenge outside street light pools
-    if (t < 0.85) {
+    // Lantern Night (0.40 -> 0.88): extended deep indigo night where street lights matter
+    if (t < 0.88) {
       return {
         phase: this.currentPhase,
         darkness: 0.78,
@@ -65,8 +65,8 @@ export class DayNightSystem {
         streetLightsOn: true
       };
     }
-    // Dawn (0.85 -> 1.0): cool night fading smoothly back to morning
-    const f = 1 - (t - 0.85) / 0.15;
+    // Dawn (0.88 -> 1.0): cool night fading smoothly back to morning
+    const f = 1 - (t - 0.88) / 0.12;
     return {
       phase: this.currentPhase,
       darkness: 0.78 * f,

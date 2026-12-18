@@ -6,6 +6,8 @@
 export const EVENTS = {
   STATE_CHANGED: 'STATE_CHANGED',
   SHOPPER_STUNG: 'SHOPPER_STUNG',
+  VENDOR_STUNG: 'VENDOR_STUNG',
+  CATCHER_STUNG: 'CATCHER_STUNG',
   SHOPPER_PANICKED: 'SHOPPER_PANICKED',
   SHOPPER_SLIPPED: 'SHOPPER_SLIPPED',
   DASH_STARTED: 'DASH_STARTED',
@@ -18,8 +20,10 @@ export const EVENTS = {
   CATCHER_SWIPE: 'CATCHER_SWIPE',
   CATCHER_DODGED: 'CATCHER_DODGED',
   CATCHER_SLIPPED: 'CATCHER_SLIPPED',
+  CATCHER_SPAWNED: 'CATCHER_SPAWNED',
   PLAYER_STUNNED: 'PLAYER_STUNNED',
   PLAYER_CAUGHT: 'PLAYER_CAUGHT',
+  DOG_BARK: 'DOG_BARK',
   SCORE_UPDATED: 'SCORE_UPDATED',
   COMBO_UPDATED: 'COMBO_UPDATED',
   COMBO_RESET: 'COMBO_RESET',
@@ -181,7 +185,7 @@ export const GAME_CONFIG = {
 
   teaStall: {
     triggerPadding: 44,
-    cooldown: 10.5,
+    cooldown: 15.0,
     puddleRadius: 132,
     puddleDuration: 6.5,
     shopperSlipDuration: 1.35,
@@ -191,6 +195,8 @@ export const GAME_CONFIG = {
   scoring: {
     stingPoints: 100,
     dashHitPoints: 140,
+    vendorStingPoints: 160,
+    catcherStingPoints: 190,
     multiDashBonusPerTarget: 85,
     panicSpreadPoints: 45,
     teaSpillPoints: 120,
@@ -212,13 +218,13 @@ export const GAME_CONFIG = {
     perPanicSpread: 4.5,
     passiveDecay: 1.8,
     stealthDecayMultiplier: 3.0,
-    huntDuration: 15.0,
+    huntDuration: 18.0,
     huntZoom: 1.38,
     beeStealthSpeed: 75,
     dogCount: 2,
-    dogWalkSpeed: 122,
-    dogChaseSpeed: 242,
-    dogLungeSpeed: 340
+    dogWalkSpeed: 155,
+    dogChaseSpeed: 325,
+    dogLungeSpeed: 440
   },
 
   fruitVendor: {
@@ -247,6 +253,6 @@ export const GAME_CONFIG = {
   },
 
   dayNight: {
-    cycleSeconds: 120
+    cycleSeconds: 210
   }
 };

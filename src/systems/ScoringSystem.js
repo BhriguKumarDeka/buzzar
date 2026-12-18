@@ -60,6 +60,30 @@ export class ScoringSystem {
       this.effects.spawnPopup(x, y - 24, label, color, viaDash ? 1.15 : 1.0);
     });
 
+    this.eventBus.on(EVENTS.VENDOR_STUNG, ({ viaDash, hitCount = 1, x, y }) => {
+      this.stats.stings += 1;
+      if (viaDash) this.stats.dashHits += 1;
+      this.incrementCombo();
+      const multiBonus =
+        viaDash && hitCount > 1
+          ? (hitCount - 1) * GAME_CONFIG.scoring.multiDashBonusPerTarget
+          : 0;
+      const awarded = this.addPoints(GAME_CONFIG.scoring.vendorStingPoints + multiBonus);
+      this.effects.spawnPopup(x, y - 28, `MERA AAM! +${awarded}`, '#ffb300', 1.1);
+    });
+
+    this.eventBus.on(EVENTS.CATCHER_STUNG, ({ viaDash, hitCount = 1, x, y }) => {
+      this.stats.stings += 1;
+      if (viaDash) this.stats.dashHits += 1;
+      this.incrementCombo();
+      const multiBonus =
+        viaDash && hitCount > 1
+          ? (hitCount - 1) * GAME_CONFIG.scoring.multiDashBonusPerTarget
+          : 0;
+      const awarded = this.addPoints(GAME_CONFIG.scoring.catcherStingPoints + multiBonus);
+      this.effects.spawnPopup(x, y - 30, `CHEEKY STING! +${awarded}`, '#80d8ff', 1.15);
+    });
+
     this.eventBus.on(EVENTS.SHOPPER_PANICKED, ({ x, y }) => {
       this.stats.panicsTriggered += 1;
       const awarded = this.addPoints(GAME_CONFIG.scoring.panicSpreadPoints);

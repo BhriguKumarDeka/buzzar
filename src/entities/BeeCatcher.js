@@ -30,6 +30,7 @@ export class BeeCatcher {
     this.state = CATCHER_STATES.PATROL;
     this.stateTimer = 0;
     this.slipTimer = 0;
+    this.stingCooldownTimer = 0;
     this.swipeHitEvaluated = false;
 
     this.patrolTarget = { x, y };
@@ -64,6 +65,17 @@ export class BeeCatcher {
     return true;
   }
 
+  stingReaction(beeX, beeY) {
+    if (this.stingCooldownTimer > 0 || this.state === CATCHER_STATES.SWIPE) return false;
+    this.stingCooldownTimer = 1.35;
+    this.angle = Math.atan2(beeY - this.y, beeX - this.x);
+    if (this.slipTimer <= 0) {
+      this.state = CATCHER_STATES.CHASE;
+      this.stateTimer = 0;
+    }
+    return true;
+  }
+
   getNetHitbox() {
     return {
       x: this.x + Math.cos(this.angle) * this.cfg.netReach,
@@ -74,6 +86,9 @@ export class BeeCatcher {
 
   update(dt, player, obstacles) {
     this.animTime += dt;
+    if (this.stingCooldownTimer > 0) {
+      this.stingCooldownTimer = Math.max(0, this.stingCooldownTimer - dt);
+    }
 
     if (this.slipTimer > 0) {
       this.slipTimer = Math.max(0, this.slipTimer - dt);

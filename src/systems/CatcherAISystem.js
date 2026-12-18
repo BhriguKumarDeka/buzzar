@@ -1,4 +1,4 @@
-import { GAME_CONFIG } from '../config/GameConfig.js';
+import { GAME_CONFIG, EVENTS } from '../config/GameConfig.js';
 import { BeeCatcher, CATCHER_STATES } from '../entities/BeeCatcher.js';
 import { MARKET_LAYOUT } from '../world/MarketLayout.js';
 
@@ -72,6 +72,10 @@ export class CatcherAISystem {
       const type = idx % 2 === 1 ? 'advanced' : 'regular';
       const spawned = this.spawnCatcher(type, idx);
       effects.spawnPopup(spawned.x, spawned.y - 36, 'NEW CATCHER!', '#ff5252', 1.05, 1.3);
+      this.eventBus.emit(EVENTS.CATCHER_SPAWNED, {
+        catcher: spawned,
+        total: this.catchers.length
+      });
     }
 
     const stepDt = this.rushMode ? dt * GAME_CONFIG.bazaarRush.catcherSpeedMultiplier : dt;

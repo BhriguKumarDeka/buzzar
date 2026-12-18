@@ -35,6 +35,7 @@ export class Dog {
     this.retreatY = y;
     this.animTime = Math.random() * 6;
     this.walkPhase = 0;
+    this.barkTimer = 0.35 + Math.random() * 0.9;
     this.doneRetreating = false;
   }
 
@@ -43,8 +44,9 @@ export class Dog {
     this.stateTimer = 4.0;
   }
 
-  update(dt, player, obstacles) {
+  update(dt, player, obstacles, onBark = null) {
     this.animTime += dt;
+    this.barkTimer = Math.max(0, this.barkTimer - dt);
 
     if (this.state === DOG_STATES.RETREAT) {
       this.stateTimer -= dt;
@@ -81,10 +83,11 @@ export class Dog {
       this.y += this.vy * dt;
       if (this.stateTimer <= 0) {
         this.state = DOG_STATES.LUNGE;
-        this.stateTimer = 0.16;
+        this.stateTimer = 0.18;
         this.lungeHitEvaluated = false;
         this.vx = Math.cos(this.angle) * GAME_CONFIG.panicThreshold.dogLungeSpeed;
         this.vy = Math.sin(this.angle) * GAME_CONFIG.panicThreshold.dogLungeSpeed;
+        onBark?.(this);
       }
       return;
     }
@@ -93,10 +96,10 @@ export class Dog {
       this.stateTimer -= dt;
       this.x += this.vx * dt;
       this.y += this.vy * dt;
-      this.walkPhase += dt * 14;
+      this.walkPhase += dt * 16;
       if (this.stateTimer <= 0) {
         this.state = DOG_STATES.COOLDOWN;
-        this.stateTimer = 1.05;
+        this.stateTimer = 0.68;
       }
       return;
     }
@@ -109,16 +112,20 @@ export class Dog {
       this.y += this.vy * dt;
       if (this.stateTimer <= 0) {
         this.state = heardBuzz || closeSight ? DOG_STATES.CHASE : DOG_STATES.CONFUSED;
-        this.stateTimer = 1.8;
+        this.stateTimer = 1.6;
       }
       return;
     }
 
     if (heardBuzz || closeSight) {
       this.state = DOG_STATES.CHASE;
-      if (distBee <= 58 && player.canAct() && !player.isHiddenInTree) {
+      if (this.barkTimer <= 0) {
+        this.barkTimer = 1.7 + Math.random() * 1.1;
+        onBark?.(this);
+      }
+      if (distBee <= 62 && player.canAct() && !player.isHiddenInTree) {
         this.state = DOG_STATES.WINDUP;
-        this.stateTimer = 0.26;
+        this.stateTimer = 0.21;
         return;
       }
       this.steerToward(dxBee, dyBee, distBee || 1, GAME_CONFIG.panicThreshold.dogChaseSpeed, obstacles, dt);
