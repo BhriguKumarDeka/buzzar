@@ -9,10 +9,14 @@ import { MARKET_LAYOUT } from '../world/MarketLayout.js';
 export class ShopperSystem {
   constructor() {
     this.shoppers = [];
+    this.rushMode = false;
+    this.nextId = 1;
   }
 
   reset() {
     this.shoppers = [];
+    this.rushMode = false;
+    this.nextId = 1;
     const spawns = [...MARKET_LAYOUT.shopperSpawns];
     for (let i = spawns.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -23,7 +27,20 @@ export class ShopperSystem {
     for (let i = 0; i < count; i++) {
       const pos = spawns[i];
       const archetype = this.pickArchetype(i);
-      this.shoppers.push(new Shopper(i + 1, pos.x, pos.y, archetype));
+      this.shoppers.push(new Shopper(this.nextId++, pos.x, pos.y, archetype));
+    }
+  }
+
+  setRushMode(enabled) {
+    if (this.rushMode === enabled) return;
+    this.rushMode = enabled;
+    if (enabled) {
+      const spawns = MARKET_LAYOUT.shopperSpawns;
+      while (this.shoppers.length < GAME_CONFIG.bazaarRush.shopperTargetCount) {
+        const idx = this.shoppers.length;
+        const pos = spawns[idx % spawns.length];
+        this.shoppers.push(new Shopper(this.nextId++, pos.x, pos.y, this.pickArchetype(idx)));
+      }
     }
   }
 

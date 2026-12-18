@@ -99,6 +99,13 @@ export class Camera {
     };
   }
 
+  worldToScreen(wx, wy) {
+    return {
+      x: (wx - this.x) * this.zoom + this.viewWidth / 2 + this.offsetX,
+      y: (wy - this.y) * this.zoom + this.viewHeight / 2 + this.offsetY
+    };
+  }
+
   getVisibleBounds(margin = 140) {
     const halfW = this.viewWidth / (2 * this.zoom);
     const halfH = this.viewHeight / (2 * this.zoom);

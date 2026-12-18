@@ -11,14 +11,32 @@ export class CatcherAISystem {
     this.catchers = [];
     this.elapsedTime = 0;
     this.nextCatcherId = 1;
+    this.rushMode = false;
   }
 
   reset() {
     this.catchers = [];
     this.elapsedTime = 0;
     this.nextCatcherId = 1;
+    this.rushMode = false;
     for (let i = 0; i < GAME_CONFIG.catchers.initialCount; i++) {
       this.spawnCatcher(i === 1 ? 'advanced' : 'regular', i);
+    }
+  }
+
+  setRushMode(enabled) {
+    this.rushMode = enabled;
+  }
+
+  alertAllToward(tx, ty) {
+    for (let i = 0; i < this.catchers.length; i++) {
+      const c = this.catchers[i];
+      if (c.state === CATCHER_STATES.PATROL) {
+        c.patrolTarget.x = tx;
+        c.patrolTarget.y = ty;
+        c.state = CATCHER_STATES.DETECT;
+        c.stateTimer = 0.25;
+      }
     }
   }
 
@@ -39,9 +57,14 @@ export class CatcherAISystem {
   update(dt, player, market, collisionSystem, effects) {
     this.elapsedTime += dt;
 
+    const maxCap = this.rushMode
+      ? GAME_CONFIG.bazaarRush.maxCatchers
+      : GAME_CONFIG.catchers.maxCount;
+    const rushBonusCount = this.rushMode ? 2 : 0;
     const desiredCount = Math.min(
-      GAME_CONFIG.catchers.maxCount,
+      maxCap,
       GAME_CONFIG.catchers.initialCount +
+        rushBonusCount +
         Math.floor(this.elapsedTime / GAME_CONFIG.catchers.escalationInterval)
     );
     while (this.catchers.length < desiredCount) {
@@ -51,12 +74,13 @@ export class CatcherAISystem {
       effects.spawnPopup(spawned.x, spawned.y - 36, 'NEW CATCHER!', '#ff5252', 1.05, 1.3);
     }
 
+    const stepDt = this.rushMode ? dt * GAME_CONFIG.bazaarRush.catcherSpeedMultiplier : dt;
     for (let i = 0; i < this.catchers.length; i++) {
       const c = this.catchers[i];
-      c.update(dt, player, market.obstacles);
+      c.update(stepDt, player, market.obstacles);
       collisionSystem.resolveObstacles(c, market.obstacles);
 
-      if (c.state === CATCHER_STATES.SWIPE && !c.swipeHitEvaluated) {
+      if (c.state === CATCHER_STATES.SWIPE && !c.swipeHitEvaluated && !player.isHiddenInTree) {
         const hb = c.getNetHitbox();
         // During active Sting Dash, only a direct center net hit catches the bee
         const effectiveRadius = player.isDashingActive()

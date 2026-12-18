@@ -123,5 +123,21 @@ export const MARKET_LAYOUT = {
     { x: 260, y: 1040 },
     { x: 1660, y: 1040 },
     { x: 960, y: 185 }
+  ],
+
+  // Phalwala Fruit Vendors stationed beside fruit sheds and thela pushcarts
+  fruitVendorSpawns: [
+    { x: 545, y: 145 },
+    { x: 1405, y: 830 },
+    { x: 640, y: 155 }
+  ],
+
+  // Power-up spawn intersections
+  powerUpSpawns: [
+    { x: 960, y: 640 },
+    { x: 540, y: 640 },
+    { x: 1380, y: 640 },
+    { x: 960, y: 310 },
+    { x: 960, y: 970 }
   ]
 };

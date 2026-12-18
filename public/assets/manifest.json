@@ -9,7 +9,10 @@
     "catchers.png": "./assets/catchers.png",
     "rural_shops.png": "./assets/rural_shops.png",
     "rural_props.png": "./assets/rural_props.png",
-    "garden_plots.png": "./assets/garden_plots.png"
+    "garden_plots.png": "./assets/garden_plots.png",
+    "dogs.png": "./assets/dogs.png",
+    "fruit_vendor.png": "./assets/fruit_vendor.png",
+    "v1_1_items.png": "./assets/v1_1_items.png"
   },
   "sprites": {
     "bee_fly_1": { "sheet": "bee.png", "x": 0, "y": 0, "w": 256, "h": 256 },
@@ -98,6 +101,27 @@
     "plot_active_a": { "sheet": "garden_plots.png", "x": 0, "y": 0, "w": 256, "h": 256 },
     "plot_depleted_a": { "sheet": "garden_plots.png", "x": 256, "y": 0, "w": 256, "h": 256 },
     "plot_active_b": { "sheet": "garden_plots.png", "x": 512, "y": 0, "w": 256, "h": 256 },
-    "plot_depleted_b": { "sheet": "garden_plots.png", "x": 768, "y": 0, "w": 256, "h": 256 }
+    "plot_depleted_b": { "sheet": "garden_plots.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+
+    "dog_tan_run_1": { "sheet": "dogs.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "dog_tan_run_2": { "sheet": "dogs.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "dog_tan_sniff": { "sheet": "dogs.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "dog_tan_lunge": { "sheet": "dogs.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "dog_spot_run_1": { "sheet": "dogs.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "dog_spot_run_2": { "sheet": "dogs.png", "x": 256, "y": 256, "w": 256, "h": 256 },
+    "dog_spot_sniff": { "sheet": "dogs.png", "x": 512, "y": 256, "w": 256, "h": 256 },
+    "dog_spot_lunge": { "sheet": "dogs.png", "x": 768, "y": 256, "w": 256, "h": 256 },
+
+    "vendor_idle": { "sheet": "fruit_vendor.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "vendor_angry": { "sheet": "fruit_vendor.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "vendor_windup": { "sheet": "fruit_vendor.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "vendor_throw": { "sheet": "fruit_vendor.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+
+    "fruit_mango": { "sheet": "v1_1_items.png", "x": 0, "y": 0, "w": 256, "h": 256 },
+    "fruit_orange": { "sheet": "v1_1_items.png", "x": 256, "y": 0, "w": 256, "h": 256 },
+    "fruit_pomegranate": { "sheet": "v1_1_items.png", "x": 512, "y": 0, "w": 256, "h": 256 },
+    "fruit_splat": { "sheet": "v1_1_items.png", "x": 768, "y": 0, "w": 256, "h": 256 },
+    "powerup_honey": { "sheet": "v1_1_items.png", "x": 0, "y": 256, "w": 256, "h": 256 },
+    "powerup_neem": { "sheet": "v1_1_items.png", "x": 256, "y": 256, "w": 256, "h": 256 }
   }
 }

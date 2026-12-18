@@ -268,6 +268,39 @@ export class AudioManager {
     this.playTone(330, 130, 0.34, 'sawtooth', 0.24, 0.16);
   }
 
+  playDogBark() {
+    this.playTone(230, 145, 0.1, 'sawtooth', 0.22, 0);
+    this.playNoiseBurst(0.08, 950, 0.16, 'bandpass');
+    this.playTone(280, 170, 0.09, 'sawtooth', 0.18, 0.09);
+  }
+
+  playHoundWhistle() {
+    this.playTone(1180, 1520, 0.14, 'sine', 0.18, 0);
+    this.playTone(1520, 1280, 0.18, 'triangle', 0.16, 0.11);
+  }
+
+  playFruitThrow() {
+    this.playNoiseBurst(0.11, 1450, 0.16, 'bandpass');
+    this.playTone(540, 290, 0.11, 'sine', 0.14);
+  }
+
+  playFruitSplat() {
+    this.playNoiseBurst(0.18, 720, 0.25, 'lowpass');
+    this.playTone(210, 95, 0.16, 'triangle', 0.2);
+  }
+
+  playPowerUp() {
+    this.playTone(523.25, 659.25, 0.1, 'sine', 0.2, 0);
+    this.playTone(659.25, 783.99, 0.1, 'sine', 0.2, 0.06);
+    this.playTone(783.99, 1046.5, 0.2, 'triangle', 0.24, 0.12);
+  }
+
+  playRushFanfare() {
+    this.playTone(440, 440, 0.11, 'triangle', 0.22, 0);
+    this.playTone(554.37, 554.37, 0.11, 'triangle', 0.22, 0.08);
+    this.playTone(659.25, 880, 0.28, 'sawtooth', 0.18, 0.16);
+  }
+
   playUiClick() {
     this.playTone(640, 860, 0.06, 'sine', 0.14);
   }

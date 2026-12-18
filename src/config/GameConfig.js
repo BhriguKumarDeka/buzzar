@@ -24,6 +24,14 @@ export const EVENTS = {
   COMBO_UPDATED: 'COMBO_UPDATED',
   COMBO_RESET: 'COMBO_RESET',
   DASH_CHARGES_CHANGED: 'DASH_CHARGES_CHANGED',
+  PANIC_METER_UPDATED: 'PANIC_METER_UPDATED',
+  HOUND_HUNT_STARTED: 'HOUND_HUNT_STARTED',
+  HOUND_HUNT_ENDED: 'HOUND_HUNT_ENDED',
+  BAZAAR_RUSH_STARTED: 'BAZAAR_RUSH_STARTED',
+  POWERUP_COLLECTED: 'POWERUP_COLLECTED',
+  FRUIT_THROWN: 'FRUIT_THROWN',
+  FRUIT_HIT_PLAYER: 'FRUIT_HIT_PLAYER',
+  DAY_PHASE_CHANGED: 'DAY_PHASE_CHANGED',
   UI_CLICK: 'UI_CLICK'
 };
 
@@ -188,8 +196,57 @@ export const GAME_CONFIG = {
     teaSpillPoints: 120,
     slipBonusPoints: 65,
     catcherDodgePoints: 90,
+    houndEvadeBonus: 250,
+    powerupPoints: 80,
     comboWindow: 3.5,
+    rushComboWindow: 4.6,
     maxComboMultiplier: 8,
-    comboStep: 0.5
+    rushMaxComboMultiplier: 12,
+    comboStep: 0.5,
+    rushScoreMultiplier: 1.5
+  },
+
+  panicThreshold: {
+    max: 100,
+    perSting: 11,
+    perPanicSpread: 4.5,
+    passiveDecay: 1.8,
+    stealthDecayMultiplier: 3.0,
+    huntDuration: 15.0,
+    huntZoom: 1.38,
+    beeStealthSpeed: 75,
+    dogCount: 2,
+    dogWalkSpeed: 122,
+    dogChaseSpeed: 242,
+    dogLungeSpeed: 340
+  },
+
+  fruitVendor: {
+    customerPanicRadius: 230,
+    agitatedDuration: 10.0,
+    throwRange: 265,
+    windupDuration: 0.42,
+    cooldown: 2.1,
+    projectileSpeed: 340,
+    stunDuration: 0.5
+  },
+
+  bazaarRush: {
+    triggerSeconds: 90,
+    shopperTargetCount: 34,
+    maxCatchers: 6,
+    catcherSpeedMultiplier: 1.12
+  },
+
+  powerUps: {
+    spawnInterval: 20.0,
+    maxActive: 2,
+    honeyDuration: 5.5,
+    neemDuration: 6.5,
+    neemPanicCalm: 35
+  },
+
+  dayNight: {
+    cycleSeconds: 120
   }
 };

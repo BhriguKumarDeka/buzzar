@@ -14,6 +14,17 @@ export class HUD {
     this.dashPips = Array.from(document.querySelectorAll('.dash-pip'));
     this.nectarHint = document.getElementById('nectar-hint');
     this.pauseBtn = document.getElementById('btn-pause');
+
+    this.panicBox = document.getElementById('hud-panic-box');
+    this.panicValueEl = document.getElementById('hud-panic-value');
+    this.panicBarEl = document.getElementById('hud-panic-bar');
+    this.dayPhaseEl = document.getElementById('hud-day-phase');
+    this.rushPillEl = document.getElementById('hud-rush-pill');
+    this.buffPillEl = document.getElementById('hud-buff-pill');
+    this.buffLabelEl = document.getElementById('hud-buff-label');
+    this.buffTimeEl = document.getElementById('hud-buff-time');
+    this.toastEl = document.getElementById('hud-toast');
+    this.toastTimer = null;
   }
 
   setVisible(visible) {
@@ -57,5 +68,56 @@ export class HUD {
       void this.dashPanel.offsetWidth;
       this.dashPanel.classList.add('refill-flash');
     }
+  }
+
+  updatePanicMeter(panic, max = 100, huntActive = false, hiddenInTree = false) {
+    const pct = Math.max(0, Math.min(100, (panic / Math.max(1, max)) * 100));
+    this.panicBarEl.style.width = `${pct.toFixed(1)}%`;
+    this.panicBox.classList.toggle('hunt-active', Boolean(huntActive));
+    this.panicBox.classList.toggle('is-hidden-tree', Boolean(hiddenInTree));
+
+    if (hiddenInTree) {
+      this.panicValueEl.textContent = huntActive ? 'HIDDEN' : 'CALM';
+    } else if (huntActive) {
+      this.panicValueEl.textContent = 'HUNT!';
+    } else {
+      this.panicValueEl.textContent = `${Math.round(pct)}%`;
+    }
+  }
+
+  updateDayPhase(phase = 'Morning') {
+    if (!this.dayPhaseEl) return;
+    this.dayPhaseEl.textContent = String(phase).toUpperCase();
+    this.dayPhaseEl.dataset.phase = String(phase).toLowerCase();
+  }
+
+  setRushActive(active) {
+    if (this.rushPillEl) {
+      this.rushPillEl.classList.toggle('hidden', !active);
+    }
+  }
+
+  updatePowerUp(buff) {
+    if (!this.buffPillEl) return;
+    if (!buff) {
+      this.buffPillEl.classList.add('hidden');
+      this.buffPillEl.dataset.type = '';
+      return;
+    }
+    this.buffPillEl.classList.remove('hidden');
+    this.buffPillEl.dataset.type = buff.type;
+    this.buffLabelEl.textContent = buff.label;
+    this.buffTimeEl.textContent = `${buff.seconds}s`;
+  }
+
+  showToast(message, variant = 'info') {
+    if (!this.toastEl) return;
+    this.toastEl.textContent = message;
+    this.toastEl.dataset.variant = variant;
+    this.toastEl.classList.remove('hidden');
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.toastEl.classList.add('hidden');
+    }, 2600);
   }
 }

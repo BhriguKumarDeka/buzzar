@@ -22,6 +22,7 @@ export class ScoringSystem {
     this.combo = 1;
     this.comboTimer = 0;
     this.maxCombo = 1;
+    this.rushMode = false;
 
     this.stats = {
       stings: 0,
@@ -98,9 +99,25 @@ export class ScoringSystem {
       this.effects.spawnPopup(x, y - 48, `+${awarded}`, '#ffe082', 0.9, 0.8);
     });
 
+    this.eventBus.on(EVENTS.POWERUP_COLLECTED, ({ points = 80 }) => {
+      this.incrementCombo();
+      this.addPoints(points);
+    });
+
+    this.eventBus.on(EVENTS.HOUND_HUNT_ENDED, ({ evadedCleanly }) => {
+      if (evadedCleanly) {
+        const awarded = this.addPoints(GAME_CONFIG.scoring.houndEvadeBonus);
+        this.effects.spawnPopup(960, 560, `HOUNDS EVADED! +${awarded}`, '#a5d6a7', 1.2, 1.2);
+      }
+    });
+
     this.eventBus.on(EVENTS.PLAYER_CAUGHT, () => {
       this.resetCombo();
     });
+  }
+
+  setRushMode(enabled) {
+    this.rushMode = enabled;
   }
 
   reset() {
@@ -108,6 +125,7 @@ export class ScoringSystem {
     this.combo = 1;
     this.comboTimer = 0;
     this.maxCombo = 1;
+    this.rushMode = false;
     this.stats = {
       stings: 0,
       dashHits: 0,
@@ -121,9 +139,13 @@ export class ScoringSystem {
   }
 
   incrementCombo() {
+    const maxCap = this.rushMode
+      ? GAME_CONFIG.scoring.rushMaxComboMultiplier
+      : GAME_CONFIG.scoring.maxComboMultiplier;
+    const step = this.rushMode ? GAME_CONFIG.scoring.comboStep * 1.5 : GAME_CONFIG.scoring.comboStep;
     this.combo = Math.min(
-      GAME_CONFIG.scoring.maxComboMultiplier,
-      Number((this.combo + GAME_CONFIG.scoring.comboStep).toFixed(1))
+      maxCap,
+      Number((this.combo + step).toFixed(1))
     );
     if (this.combo > this.maxCombo) {
       this.maxCombo = this.combo;
@@ -132,7 +154,8 @@ export class ScoringSystem {
   }
 
   refreshComboTimer() {
-    this.comboTimer = GAME_CONFIG.scoring.comboWindow;
+    const win = this.rushMode ? GAME_CONFIG.scoring.rushComboWindow : GAME_CONFIG.scoring.comboWindow;
+    this.comboTimer = win;
     this.eventBus.emit(EVENTS.COMBO_UPDATED, {
       combo: this.combo,
       comboRatio: 1
@@ -148,18 +171,21 @@ export class ScoringSystem {
   }
 
   addPoints(rawPoints) {
-    const awarded = Math.round(rawPoints * this.combo);
+    const rushMult = this.rushMode ? GAME_CONFIG.scoring.rushScoreMultiplier : 1;
+    const awarded = Math.round(rawPoints * this.combo * rushMult);
     this.score += awarded;
+    const win = this.rushMode ? GAME_CONFIG.scoring.rushComboWindow : GAME_CONFIG.scoring.comboWindow;
     this.eventBus.emit(EVENTS.SCORE_UPDATED, {
       score: this.score,
       combo: this.combo,
-      comboRatio: this.comboTimer / GAME_CONFIG.scoring.comboWindow
+      comboRatio: this.comboTimer / win
     });
     return awarded;
   }
 
   update(dt) {
     this.stats.survivalSeconds += dt;
+    const win = this.rushMode ? GAME_CONFIG.scoring.rushComboWindow : GAME_CONFIG.scoring.comboWindow;
     if (this.comboTimer > 0) {
       this.comboTimer -= dt;
       if (this.comboTimer <= 0) {
@@ -167,7 +193,7 @@ export class ScoringSystem {
       } else {
         this.eventBus.emit(EVENTS.COMBO_UPDATED, {
           combo: this.combo,
-          comboRatio: this.comboTimer / GAME_CONFIG.scoring.comboWindow
+          comboRatio: this.comboTimer / win
         });
       }
     }

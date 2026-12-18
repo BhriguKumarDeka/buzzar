@@ -44,6 +44,22 @@
               <span class="hud-label">TIME</span>
               <span id="hud-timer" class="hud-value timer-value">00:00</span>
             </div>
+            <div class="hud-meta-pills">
+              <span id="hud-day-phase" class="day-phase-pill">MORNING</span>
+              <span id="hud-rush-pill" class="rush-pill hidden">RUSH 1.5x</span>
+            </div>
+          </div>
+
+          <div id="hud-panic-box" class="wood-bar panic-bar-card">
+            <div class="combo-meter-wrap">
+              <div class="combo-row">
+                <span class="hud-label">PANIC</span>
+                <span id="hud-panic-value" class="hud-value panic-value">0%</span>
+              </div>
+              <div class="combo-bar-track panic-bar-track">
+                <div id="hud-panic-bar" class="panic-bar-fill"></div>
+              </div>
+            </div>
           </div>
 
           <div id="hud-combo-box" class="wood-bar combo-bar-card">
@@ -68,6 +84,8 @@
           </button>
         </div>
 
+        <div id="hud-toast" class="hud-toast hidden"></div>
+
         <div class="hud-bottom">
           <div id="dash-panel" class="wood-bar dash-panel">
             <img src="./assets/ui/flower_icon.png" alt="" class="hud-icon-sm" />
@@ -84,6 +102,11 @@
               </div>
             </div>
             <span id="nectar-hint" class="nectar-hint"></span>
+          </div>
+
+          <div id="hud-buff-pill" class="wood-bar buff-pill hidden">
+            <span id="hud-buff-label">ROYAL HONEY</span>
+            <strong id="hud-buff-time">5s</strong>
           </div>
         </div>
 
@@ -132,7 +155,10 @@
               </div>
             </div>
 
-            <button id="btn-play" class="honey-btn play-hero-btn" type="button">PLAY BAZAAR</button>
+            <div class="menu-actions-row">
+              <button id="btn-play" class="honey-btn play-hero-btn" type="button">PLAY BAZAAR</button>
+              <button id="btn-guide" class="parchment-btn guide-open-btn" type="button">GUIDE</button>
+            </div>
 
             <div class="instructions-grid">
               <div class="instruction-item">
@@ -178,6 +204,70 @@
                   <span class="toggle-state">ON</span>
                 </label>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Field Guide Overlay (Main Menu) -->
+      <div id="guide-screen" class="overlay-screen menu-backdrop hidden">
+        <div class="wood-frame guide-frame">
+          <div class="parchment-panel guide-panel">
+            <div class="ribbon-banner">
+              <span class="ribbon-title">FIELD GUIDE</span>
+            </div>
+
+            <div class="guide-scroll">
+              <section class="guide-card objective-card">
+                <h2>OBJECTIVE</h2>
+                <p>
+                  You are a mischievous bazaar bee! Fly through shoppers to automatically sting them,
+                  trigger chain-reaction panics, hit crowds with <strong>SPACE</strong> Sting Dash, refill
+                  all 3 dashes at blooming <strong>Kyari</strong> flower beds, and bump the
+                  <strong>Chai Tapri</strong> to spill scalding puddles. Build combos and survive as long
+                  as possible without getting netted!
+                </p>
+              </section>
+
+              <section class="guide-card">
+                <h2>BAZAAR THREATS</h2>
+                <div class="guide-threat-grid">
+                  <div class="threat-item">
+                    <strong>Bee Catchers</strong>
+                    <span>Swatters &amp; Inspectors stalk the lanes and telegraph net swipes with red rings. Dash out before they swing!</span>
+                  </div>
+                  <div class="threat-item">
+                    <strong>Dadaji (Newspaper)</strong>
+                    <span>Elderly shopper with a rolled newspaper. Sting him and he swats back, briefly stunning you on contact.</span>
+                  </div>
+                  <div class="threat-item">
+                    <strong>Phalwala (Fruit Cart)</strong>
+                    <span>When shoppers panic away from his cart, he becomes furious and flings mangoes &amp; pomegranates when you pass nearby!</span>
+                  </div>
+                  <div class="threat-item danger-item">
+                    <strong>Panic 100% &amp; Market Hounds</strong>
+                    <span>Full Panic triggers <strong>HOUND HUNT</strong>: camera zooms in and dogs hunt your wing buzz. Hover slowly under a <strong>Banyan Tree</strong> canopy to hide and drain Panic!</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="guide-card">
+                <h2>POWER-UPS, TIME &amp; BAZAAR RUSH</h2>
+                <div class="guide-threat-grid">
+                  <div class="threat-item good-item">
+                    <strong>Royal Honey &amp; Neem Charm</strong>
+                    <span><strong>Honey Drop</strong> grants speed &amp; free dashes. <strong>Neem Charm</strong> drops Panic by 35% and silences wing buzz.</span>
+                  </div>
+                  <div class="threat-item rush-item">
+                    <strong>Bazaar Rush (01:30) &amp; Nightfall</strong>
+                    <span>Survive <strong>90 seconds</strong> to unlock Bazaar Rush: packed crowds, 6 catchers, <strong>12x</strong> Chaos limit &amp; <strong>1.5x</strong> all points across Morning, Sunset &amp; Lantern Night!</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="guide-footer">
+              <button id="btn-guide-back" class="parchment-btn" type="button">BACK TO MENU</button>
             </div>
           </div>
         </div>

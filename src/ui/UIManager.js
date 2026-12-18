@@ -59,6 +59,26 @@ export class UIManager {
     this.hud.updateDashCharges(charges, refilled);
   }
 
+  updatePanicMeter(panic, max, huntActive, hiddenInTree) {
+    this.hud.updatePanicMeter(panic, max, huntActive, hiddenInTree);
+  }
+
+  updateDayPhase(phase) {
+    this.hud.updateDayPhase(phase);
+  }
+
+  setRushActive(active) {
+    this.hud.setRushActive(active);
+  }
+
+  updatePowerUp(buff) {
+    this.hud.updatePowerUp(buff);
+  }
+
+  showToast(message, variant = 'info') {
+    this.hud.showToast(message, variant);
+  }
+
   showGameOver(summary) {
     this.hud.setVisible(false);
     this.screens.showGameOver(summary);

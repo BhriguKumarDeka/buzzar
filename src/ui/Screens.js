@@ -6,6 +6,7 @@ import { GAME_STATES } from '../core/GameState.js';
 export class Screens {
   constructor() {
     this.menuScreen = document.getElementById('menu-screen');
+    this.guideScreen = document.getElementById('guide-screen');
     this.pauseScreen = document.getElementById('pause-screen');
     this.gameOverScreen = document.getElementById('gameover-screen');
 
@@ -26,6 +27,13 @@ export class Screens {
 
   bindActions({ onPlay, onResume, onRestart, onMainMenu }) {
     document.getElementById('btn-play').addEventListener('click', () => onPlay?.());
+    document.getElementById('btn-guide')?.addEventListener('click', () => this.openGuide());
+    document.getElementById('btn-guide-back')?.addEventListener('click', () => this.closeGuide());
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && this.guideScreen && !this.guideScreen.classList.contains('hidden')) {
+        this.closeGuide();
+      }
+    });
     document.getElementById('btn-resume').addEventListener('click', () => onResume?.());
     document.getElementById('btn-pause-restart').addEventListener('click', () => onRestart?.());
     document.getElementById('btn-pause-menu').addEventListener('click', () => onMainMenu?.());
@@ -33,8 +41,19 @@ export class Screens {
     document.getElementById('btn-go-menu').addEventListener('click', () => onMainMenu?.());
   }
 
+  openGuide() {
+    this.menuScreen.classList.add('hidden');
+    this.guideScreen?.classList.remove('hidden');
+  }
+
+  closeGuide() {
+    this.guideScreen?.classList.add('hidden');
+    this.menuScreen.classList.remove('hidden');
+  }
+
   showState(state) {
     this.menuScreen.classList.toggle('hidden', state !== GAME_STATES.MENU);
+    this.guideScreen?.classList.add('hidden');
     this.pauseScreen.classList.toggle('hidden', state !== GAME_STATES.PAUSED);
     this.gameOverScreen.classList.toggle('hidden', state !== GAME_STATES.GAME_OVER);
   }

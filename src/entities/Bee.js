@@ -18,8 +18,8 @@ export const DASH_PHASES = {
 };
 
 /**
- * Player-controlled Bee entity with state machine, input buffering,
- * directional sting, and 3-phase Sting Dash.
+ * Player-controlled Bee entity with state machine, contact sting recoil,
+ * 3-phase Sting Dash, tree stealth, buzz noise radius, and power-up buffs.
  */
 export class Bee {
   constructor(x, y, eventBus) {
@@ -49,6 +49,12 @@ export class Bee {
 
     this.stunTimer = 0;
     this.animTime = 0;
+
+    // V1.1 Stealth, Buzz Noise & Power-up buffs
+    this.isHiddenInTree = false;
+    this.buzzNoiseRadius = 0;
+    this.honeyBuffTimer = 0;
+    this.neemBuffTimer = 0;
   }
 
   reset(x, y) {
@@ -70,7 +76,20 @@ export class Bee {
     this.dashTriggeredTea = false;
     this.stunTimer = 0;
     this.animTime = 0;
+    this.isHiddenInTree = false;
+    this.buzzNoiseRadius = 0;
+    this.honeyBuffTimer = 0;
+    this.neemBuffTimer = 0;
     this.eventBus.emit(EVENTS.DASH_CHARGES_CHANGED, { charges: this.dashCharges });
+  }
+
+  activateHoneyBuff(duration) {
+    this.honeyBuffTimer = duration;
+    this.refillNectar();
+  }
+
+  activateNeemBuff(duration) {
+    this.neemBuffTimer = duration;
   }
 
   canAct() {
@@ -116,7 +135,6 @@ export class Bee {
     this.stingTimer = GAME_CONFIG.player.stingDuration;
     this.stingCooldownTimer = GAME_CONFIG.player.stingCooldown;
 
-    // Snappy arcade recoil bounce away from stung shopper (from original inception)
     const dx = this.x - targetX;
     const dy = this.y - targetY;
     const dist = Math.hypot(dx, dy) || 1;
@@ -128,14 +146,18 @@ export class Bee {
 
   tryStartDash(dirX, dirY) {
     if (!this.canInitiateAction()) return false;
-    if (this.dashCharges <= 0) return false;
+    const freeDash = this.honeyBuffTimer > 0;
+    if (!freeDash && this.dashCharges <= 0) return false;
 
     const len = Math.hypot(dirX, dirY) || 1;
     this.dashDirX = dirX / len;
     this.dashDirY = dirY / len;
     this.angle = Math.atan2(this.dashDirY, this.dashDirX);
 
-    this.dashCharges -= 1;
+    if (!freeDash) {
+      this.dashCharges -= 1;
+      this.eventBus.emit(EVENTS.DASH_CHARGES_CHANGED, { charges: this.dashCharges });
+    }
     this.state = BEE_STATES.DASHING;
     this.dashPhase = DASH_PHASES.WINDUP;
     this.dashTimer = GAME_CONFIG.player.dashWindupDuration;
@@ -143,7 +165,6 @@ export class Bee {
     this.dashHitCount = 0;
     this.dashTriggeredTea = false;
 
-    this.eventBus.emit(EVENTS.DASH_CHARGES_CHANGED, { charges: this.dashCharges });
     this.eventBus.emit(EVENTS.DASH_STARTED, {
       x: this.x,
       y: this.y,
@@ -172,6 +193,34 @@ export class Bee {
     this.eventBus.emit(EVENTS.PLAYER_CAUGHT, { x: this.x, y: this.y });
   }
 
+  updateStealthAndNoise(trees) {
+    const speed = Math.hypot(this.vx, this.vy);
+    let underCanopy = false;
+    for (let i = 0; i < trees.length; i++) {
+      const t = trees[i];
+      if (Math.hypot(this.x - t.x, this.y - t.y) < t.canopyRadius + 8) {
+        underCanopy = true;
+        break;
+      }
+    }
+
+    // Hiding calmly inside a Banyan tree canopy conceals the bee from dogs & vendors
+    this.isHiddenInTree =
+      underCanopy &&
+      this.state !== BEE_STATES.DASHING &&
+      this.state !== BEE_STATES.CAUGHT &&
+      speed <= GAME_CONFIG.panicThreshold.beeStealthSpeed;
+
+    if (this.isHiddenInTree) {
+      this.buzzNoiseRadius = 0;
+    } else if (this.isDashingActive()) {
+      this.buzzNoiseRadius = 380;
+    } else {
+      const baseNoise = 55 + speed * 0.72;
+      this.buzzNoiseRadius = this.neemBuffTimer > 0 ? baseNoise * 0.45 : baseNoise;
+    }
+  }
+
   update(dt, inputMgr) {
     this.animTime += dt;
     this.prevX = this.x;
@@ -179,6 +228,12 @@ export class Bee {
 
     if (this.stingCooldownTimer > 0) {
       this.stingCooldownTimer = Math.max(0, this.stingCooldownTimer - dt);
+    }
+    if (this.honeyBuffTimer > 0) {
+      this.honeyBuffTimer = Math.max(0, this.honeyBuffTimer - dt);
+    }
+    if (this.neemBuffTimer > 0) {
+      this.neemBuffTimer = Math.max(0, this.neemBuffTimer - dt);
     }
 
     if (this.state === BEE_STATES.CAUGHT) {
@@ -200,8 +255,11 @@ export class Bee {
       return;
     }
 
-    // Consume buffered Dash (Space / Shift) when bee is ready
-    if (this.canInitiateAction() && inputMgr.hasBufferedDash() && this.dashCharges > 0) {
+    if (
+      this.canInitiateAction() &&
+      inputMgr.hasBufferedDash() &&
+      (this.dashCharges > 0 || this.honeyBuffTimer > 0)
+    ) {
       const dx = move.active ? move.x : facing.x;
       const dy = move.active ? move.y : facing.y;
       if (this.tryStartDash(dx, dy)) {
@@ -209,7 +267,6 @@ export class Bee {
       }
     }
 
-    // Handle 3-phase Sting Dash
     if (this.state === BEE_STATES.DASHING) {
       this.dashTimer -= dt;
       if (this.dashPhase === DASH_PHASES.WINDUP) {
@@ -250,9 +307,9 @@ export class Bee {
       return;
     }
 
-    // Normal flight movement
-    const maxSpeed = GAME_CONFIG.player.maxSpeed;
-    const accel = GAME_CONFIG.player.acceleration;
+    const speedMult = this.honeyBuffTimer > 0 ? 1.35 : 1.0;
+    const maxSpeed = GAME_CONFIG.player.maxSpeed * speedMult;
+    const accel = GAME_CONFIG.player.acceleration * speedMult;
     const friction = GAME_CONFIG.player.friction;
 
     if (move.active) {
@@ -293,21 +350,25 @@ export class Bee {
     this.y += this.vy * dt;
   }
 
-  getStingHitbox() {
-    const offset = GAME_CONFIG.player.stingForwardOffset;
-    return {
-      x: this.x + Math.cos(this.angle) * offset,
-      y: this.y + Math.sin(this.angle) * offset,
-      radius: GAME_CONFIG.player.stingRadius
-    };
-  }
-
   getSpeedRatio() {
     return Math.min(1, Math.hypot(this.vx, this.vy) / GAME_CONFIG.player.maxSpeed);
   }
 
-  render(ctx, assets, animator) {
+  render(ctx, assets, animator, showNoiseRing = false) {
     ctx.save();
+
+    if (showNoiseRing && this.buzzNoiseRadius > 10) {
+      ctx.strokeStyle =
+        this.neemBuffTimer > 0
+          ? 'rgba(129, 199, 132, 0.32)'
+          : 'rgba(255, 224, 130, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.buzzNoiseRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     const hoverOffset = this.state === BEE_STATES.CAUGHT ? 3 : 12 + Math.sin(this.animTime * 9) * 2;
     ctx.fillStyle = 'rgba(20, 14, 8, 0.28)';
@@ -315,12 +376,17 @@ export class Bee {
     ctx.ellipse(this.x + 3, this.y + hoverOffset, 15, 11, this.angle, 0, Math.PI * 2);
     ctx.fill();
 
-    if (this.state === BEE_STATES.STINGING) {
-      const hb = this.getStingHitbox();
-      ctx.fillStyle = 'rgba(255, 235, 59, 0.26)';
+    if (this.honeyBuffTimer > 0) {
+      ctx.fillStyle = 'rgba(255, 213, 79, 0.34)';
       ctx.beginPath();
-      ctx.arc(hb.x, hb.y, hb.radius * 0.72, 0, Math.PI * 2);
+      ctx.arc(this.x, this.y, 28 + Math.sin(this.animTime * 14) * 3, 0, Math.PI * 2);
       ctx.fill();
+    } else if (this.neemBuffTimer > 0) {
+      ctx.strokeStyle = 'rgba(129, 199, 132, 0.65)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 24, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     if (this.state === BEE_STATES.DASHING) {
@@ -333,31 +399,26 @@ export class Bee {
       ctx.fill();
     }
 
+    if (this.isHiddenInTree) {
+      ctx.globalAlpha = 0.52;
+    }
+
     const spriteKey = animator.getBeeSprite(this);
     const bobY = this.state === BEE_STATES.CAUGHT ? 0 : Math.sin(this.animTime * 11) * 1.8;
     const scale = this.state === BEE_STATES.DASHING && this.dashPhase === DASH_PHASES.WINDUP ? 0.88 : 1;
     const spriteSize = 58 * scale;
 
-    const drawn = assets.drawSprite(
-      ctx,
-      spriteKey,
-      this.x,
-      this.y + bobY,
-      spriteSize,
-      spriteSize,
-      this.angle
-    );
+    assets.drawSprite(ctx, spriteKey, this.x, this.y + bobY, spriteSize, spriteSize, this.angle);
 
-    if (!drawn) {
-      ctx.translate(this.x, this.y + bobY);
-      ctx.rotate(this.angle);
-      ctx.fillStyle = '#ffca28';
-      ctx.strokeStyle = '#261c12';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    if (this.isHiddenInTree) {
+      ctx.globalAlpha = 1;
+      ctx.font = '900 12px "Fredoka", "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#1e120a';
+      ctx.strokeText('HIDDEN', this.x, this.y - 24);
+      ctx.fillStyle = '#a5d6a7';
+      ctx.fillText('HIDDEN', this.x, this.y - 24);
     }
 
     ctx.restore();

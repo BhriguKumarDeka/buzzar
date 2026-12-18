@@ -100,31 +100,28 @@ export class Market {
   }
 
   /**
-   * Pre-renders an earthy, pixel-textured rural village haat ground with mud wheel ruts,
-   * patchy trampled grass, scattered gravel, hay wisps, and a weathered chalk-ochre chowk.
+   * Pre-renders a clean, readable rural haat ground with calm grass, distinct dusty
+   * earth avenues, subtle wheel ruts, and a clear central chowk ring so actors pop clearly.
    */
   prerenderGround() {
     const ctx = this.groundCanvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
-    // Wild patchy rural grass base
-    ctx.fillStyle = '#5e8f3b';
+    // Clean sunlit rural grass base
+    ctx.fillStyle = '#62963e';
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Pixelated soil/grass mottling
-    for (let y = 0; y < this.height; y += 16) {
-      for (let x = 0; x < this.width; x += 16) {
+    // Subtle sparse grass tufts (clean, low visual noise)
+    for (let y = 32; y < this.height - 32; y += 48) {
+      for (let x = 32; x < this.width - 32; x += 48) {
         const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-        if (h % 5 === 0) {
-          ctx.fillStyle = '#4e7c30';
-          ctx.fillRect(x, y, 16, 16);
+        if (h % 4 === 0) {
+          ctx.fillStyle = '#558734';
+          ctx.fillRect(x, y, 8, 4);
+          ctx.fillRect(x + 2, y - 4, 4, 4);
         } else if (h % 7 === 0) {
-          ctx.fillStyle = '#739e48';
-          ctx.fillRect(x, y, 12, 12);
-        } else if (h % 13 === 0) {
-          // Bare worn dirt patch in the grass
-          ctx.fillStyle = '#9c7d4e';
-          ctx.fillRect(x, y, 14, 10);
+          ctx.fillStyle = '#71a84b';
+          ctx.fillRect(x, y, 10, 4);
         }
       }
     }
@@ -132,13 +129,13 @@ export class Market {
     // Dusty ochre rural dirt tracks
     for (const road of MARKET_LAYOUT.roads) {
       if (road.style === 'mud') {
-        ctx.fillStyle = '#c4965a';
+        ctx.fillStyle = '#caa068';
         ctx.beginPath();
         ctx.roundRect(road.x, road.y, road.w, road.h, 20);
         ctx.fill();
 
-        ctx.strokeStyle = '#916738';
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#9c7242';
+        ctx.lineWidth = 5;
         ctx.stroke();
       }
     }
@@ -146,65 +143,57 @@ export class Market {
     // Main packed-earth bazaar lanes & central chowk
     for (const road of MARKET_LAYOUT.roads) {
       if (road.style === 'packed_earth' || road.style === 'chowk') {
-        ctx.fillStyle = '#d4aa70';
+        ctx.fillStyle = '#d9b47d';
         ctx.beginPath();
         ctx.roundRect(road.x, road.y, road.w, road.h, 22);
         ctx.fill();
 
-        ctx.strokeStyle = '#9e6b3b';
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#a47344';
+        ctx.lineWidth = 5;
         ctx.stroke();
       }
     }
 
-    // Cart wheel ruts along the main avenues
-    ctx.fillStyle = 'rgba(130, 86, 44, 0.28)';
-    ctx.fillRect(190, 610, 1540, 8);
-    ctx.fillRect(190, 662, 1540, 8);
-    ctx.fillRect(928, 185, 8, 910);
-    ctx.fillRect(984, 185, 8, 910);
+    // Subtle cart wheel ruts along main avenues
+    ctx.fillStyle = 'rgba(130, 86, 44, 0.18)';
+    ctx.fillRect(190, 612, 1540, 6);
+    ctx.fillRect(190, 664, 1540, 6);
+    ctx.fillRect(930, 185, 6, 910);
+    ctx.fillRect(984, 185, 6, 910);
 
-    // Subtle dusty pebbles, straw wisps, and worn brick tiles across the ground
-    for (let i = 0; i < 320; i++) {
-      const px = 60 + ((i * 293 + 17) % (this.width - 120));
-      const py = 60 + ((i * 197 + 53) % (this.height - 120));
-      if (i % 3 === 0) {
-        ctx.fillStyle = '#7d5a34';
-        ctx.fillRect(px, py, 6, 4);
-      } else if (i % 3 === 1) {
-        ctx.fillStyle = '#e0bd6e';
-        ctx.fillRect(px, py, 10, 3);
-      } else {
-        ctx.fillStyle = '#a86240';
-        ctx.fillRect(px, py, 8, 6);
-      }
+    // Light sparse pebbles only along road edges
+    for (let i = 0; i < 60; i++) {
+      const px = 210 + ((i * 293 + 17) % (this.width - 420));
+      const py = 210 + ((i * 197 + 53) % (this.height - 420));
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(125, 90, 52, 0.25)' : 'rgba(224, 189, 110, 0.3)';
+      ctx.fillRect(px, py, 5, 3);
     }
 
-    // Faded chalk & terracotta central chowk circle (rural market gathering ring)
+    // Faded chalk & terracotta central chowk circle
     ctx.save();
     ctx.translate(960, 640);
-    ctx.fillStyle = '#b55636';
+    ctx.fillStyle = '#b85b3a';
     ctx.beginPath();
-    ctx.arc(0, 0, 86, 0, Math.PI * 2);
+    ctx.arc(0, 0, 84, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#dfbe8c';
+    ctx.fillStyle = '#e0c292';
     ctx.beginPath();
-    ctx.arc(0, 0, 74, 0, Math.PI * 2);
+    ctx.arc(0, 0, 73, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 245, 220, 0.65)';
     ctx.lineWidth = 4;
     ctx.setLineDash([12, 8]);
     ctx.beginPath();
-    ctx.arc(0, 0, 62, 0, Math.PI * 2);
+    ctx.arc(0, 0, 61, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = '#c45e36';
     ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Rough brick & bamboo perimeter fence
+    // Rough brick & timber perimeter wall
     ctx.strokeStyle = '#5e341c';
     ctx.lineWidth = 14;
     ctx.strokeRect(8, 8, this.width - 16, this.height - 16);

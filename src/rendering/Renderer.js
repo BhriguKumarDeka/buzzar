@@ -16,6 +16,10 @@ export class Renderer {
       alpha: 0,
       decay: 3.5
     };
+
+    // Cached offscreen buffer for Day/Night lantern cutouts (no per-frame allocation)
+    this.lightCanvas = document.createElement('canvas');
+    this.lightCtx = this.lightCanvas.getContext('2d');
   }
 
   triggerImpactFlash(rgbColor = '255, 213, 79', alpha = 0.35, decay = 3.2) {
@@ -48,10 +52,23 @@ export class Renderer {
     this.camera.setViewport(width, height);
   }
 
-  render({ market, shopperSystem, catcherSystem, player, effects, captureProgress = 0 }) {
+  render({
+    market,
+    shopperSystem,
+    catcherSystem,
+    fruitVendorSystem = null,
+    panicMeterSystem = null,
+    powerUpSystem = null,
+    lightingState = null,
+    player,
+    effects,
+    captureProgress = 0
+  }) {
     const ctx = this.ctx;
     const vw = this.camera.viewWidth;
     const vh = this.camera.viewHeight;
+    const houndHuntActive = Boolean(panicMeterSystem?.huntActive);
+
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
     ctx.imageSmoothingEnabled = false;
@@ -66,16 +83,49 @@ export class Renderer {
     ctx.translate(-this.camera.x, -this.camera.y);
 
     market.renderGroundAndHazards(ctx, this.camera, this.assets);
+    if (fruitVendorSystem) {
+      fruitVendorSystem.renderSplats(ctx, this.camera, this.assets);
+    }
     market.renderStructures(ctx, this.camera, this.assets);
 
+    if (powerUpSystem) {
+      powerUpSystem.render(ctx, this.camera, this.assets);
+    }
     shopperSystem.render(ctx, this.camera, this.assets, this.animator);
+    if (fruitVendorSystem) {
+      fruitVendorSystem.render(ctx, this.camera, this.assets);
+    }
     catcherSystem.render(ctx, this.camera, this.assets, this.animator);
-    player.render(ctx, this.assets, this.animator);
+    if (panicMeterSystem) {
+      panicMeterSystem.render(ctx, this.camera, this.assets);
+    }
+    player.render(ctx, this.assets, this.animator, houndHuntActive);
 
     effects.render(ctx, this.camera);
     market.renderForegroundCanopies(ctx, this.camera, this.assets, player);
 
     ctx.restore();
+
+    // Day / Night ambient tint with warm lantern cutouts around bee, chai tapri, and stalls
+    if (lightingState && lightingState.darkness > 0.015) {
+      this.renderDayNightOverlay(ctx, vw, vh, market, player, lightingState);
+    }
+
+    // Hound Hunt crimson tunnel-vision vignette when zoomed in
+    if (houndHuntActive && captureProgress <= 0) {
+      const huntGrad = ctx.createRadialGradient(
+        vw / 2,
+        vh / 2,
+        Math.min(vw, vh) * 0.25,
+        vw / 2,
+        vh / 2,
+        Math.max(vw, vh) * 0.72
+      );
+      huntGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      huntGrad.addColorStop(1, player.isHiddenInTree ? 'rgba(34, 84, 36, 0.24)' : 'rgba(145, 24, 18, 0.34)');
+      ctx.fillStyle = huntGrad;
+      ctx.fillRect(0, 0, vw, vh);
+    }
 
     // Screen-space impact edge flash vignette (dash multi-hit, chai spill, nectar, catcher windup)
     if (this.impactFlash.alpha > 0.01) {
@@ -112,5 +162,68 @@ export class Renderer {
     }
 
     ctx.restore();
+  }
+
+  renderDayNightOverlay(ctx, vw, vh, market, player, lightingState) {
+    const lCanvas = this.lightCanvas;
+    if (lCanvas.width !== vw || lCanvas.height !== vh) {
+      lCanvas.width = vw;
+      lCanvas.height = vh;
+    }
+
+    const lctx = this.lightCtx;
+    lctx.save();
+    lctx.globalCompositeOperation = 'source-over';
+    lctx.clearRect(0, 0, vw, vh);
+    lctx.fillStyle = `rgba(${lightingState.tintRgb}, ${lightingState.darkness})`;
+    lctx.fillRect(0, 0, vw, vh);
+
+    // Cut warm lantern light pools out of the twilight/night layer
+    lctx.globalCompositeOperation = 'destination-out';
+    const cutLight = (worldX, worldY, radiusWorld, strength = 0.85) => {
+      const s = this.camera.worldToScreen(worldX, worldY);
+      const r = radiusWorld * this.camera.zoom;
+      if (s.x + r < 0 || s.x - r > vw || s.y + r < 0 || s.y - r > vh) return;
+      const g = lctx.createRadialGradient(s.x, s.y, r * 0.12, s.x, s.y, r);
+      g.addColorStop(0, `rgba(0, 0, 0, ${strength})`);
+      g.addColorStop(0.55, `rgba(0, 0, 0, ${strength * 0.48})`);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      lctx.fillStyle = g;
+      lctx.beginPath();
+      lctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+      lctx.fill();
+    };
+
+    cutLight(player.x, player.y, 185, 0.92);
+    if (market.teaStall) {
+      cutLight(market.teaStall.x, market.teaStall.y, 195, 0.85);
+    }
+    for (const stall of market.stalls || []) {
+      cutLight(stall.x, stall.y, 155, 0.72);
+    }
+    lctx.restore();
+
+    ctx.drawImage(lCanvas, 0, 0);
+
+    // Soft warm amber lantern glow around Bee & Chai Tapri at dusk/night
+    if (lightingState.warmGlow > 0.05) {
+      ctx.save();
+      const drawWarmBloom = (worldX, worldY, radiusWorld, alpha) => {
+        const s = this.camera.worldToScreen(worldX, worldY);
+        const r = radiusWorld * this.camera.zoom;
+        const g = ctx.createRadialGradient(s.x, s.y, 6, s.x, s.y, r);
+        g.addColorStop(0, `rgba(255, 196, 88, ${alpha})`);
+        g.addColorStop(1, 'rgba(255, 160, 50, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawWarmBloom(player.x, player.y, 115, 0.14 * lightingState.warmGlow);
+      if (market.teaStall) {
+        drawWarmBloom(market.teaStall.x, market.teaStall.y, 145, 0.22 * lightingState.warmGlow);
+      }
+      ctx.restore();
+    }
   }
 }

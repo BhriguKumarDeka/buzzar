@@ -1,4 +1,4 @@
-import { EVENTS } from '../config/GameConfig.js';
+import { EVENTS, GAME_CONFIG } from '../config/GameConfig.js';
 import { EventBus } from '../core/EventBus.js';
 import { GAME_STATES } from '../core/GameState.js';
 import { GameLoop } from '../core/GameLoop.js';
@@ -16,6 +16,10 @@ import { NectarSystem } from '../systems/NectarSystem.js';
 import { EnvironmentSystem } from '../systems/EnvironmentSystem.js';
 import { ShopperSystem } from '../systems/ShopperSystem.js';
 import { ScoringSystem } from '../systems/ScoringSystem.js';
+import { DayNightSystem } from '../systems/DayNightSystem.js';
+import { PanicMeterSystem } from '../systems/PanicMeterSystem.js';
+import { FruitVendorSystem } from '../systems/FruitVendorSystem.js';
+import { PowerUpSystem } from '../systems/PowerUpSystem.js';
 import { Camera } from '../rendering/Camera.js';
 import { EffectsSystem } from '../rendering/Effects.js';
 import { AssetLoader } from '../rendering/AssetLoader.js';
@@ -56,6 +60,10 @@ export class Game {
     this.nectarSystem = new NectarSystem(this.eventBus);
     this.environmentSystem = new EnvironmentSystem(this.eventBus);
     this.scoring = new ScoringSystem(this.eventBus, this.effects);
+    this.dayNightSystem = new DayNightSystem(this.eventBus);
+    this.panicMeterSystem = new PanicMeterSystem(this.eventBus);
+    this.fruitVendorSystem = new FruitVendorSystem(this.eventBus);
+    this.powerUpSystem = new PowerUpSystem(this.eventBus);
 
     this.state = GAME_STATES.MENU;
     this.captureTimer = 0;
@@ -64,6 +72,8 @@ export class Game {
     this.dashTrailAccum = 0;
     this.lastTimerShown = -1;
     this.menuPanTime = 0;
+    this.bazaarRushTriggered = false;
+    this.activeBuffKey = '';
 
     this.loop = new GameLoop(
       (dt) => this.update(dt),
@@ -109,12 +119,21 @@ export class Game {
 
   resetWorldForDemo() {
     this.market.resetDynamicObjects();
+    this.shopperSystem.setRushMode(false);
+    this.catcherSystem.setRushMode(false);
+    this.scoring.setRushMode(false);
     this.shopperSystem.reset();
     this.catcherSystem.reset();
     this.panicSystem.reset();
     this.nectarSystem.reset();
+    this.dayNightSystem.reset();
+    this.panicMeterSystem.reset();
+    this.fruitVendorSystem.reset();
+    this.powerUpSystem.reset();
     this.effects.reset();
     this.player.reset(MARKET_LAYOUT.playerSpawn.x, MARKET_LAYOUT.playerSpawn.y);
+    this.bazaarRushTriggered = false;
+    this.activeBuffKey = '';
     this.camera.snapZoom(1);
     this.camera.snapTo(this.player.x, this.player.y);
   }
@@ -157,6 +176,39 @@ export class Game {
       this.audio.playStun();
       this.renderer.triggerImpactFlash('255, 82, 82', 0.32, 2.8);
     });
+    this.eventBus.on(EVENTS.HOUND_HUNT_STARTED, () => {
+      this.audio.playHoundWhistle();
+      this.audio.playDogBark();
+      this.hitStopTimer = 0.05;
+      this.camera.setZoom(GAME_CONFIG.panicThreshold.huntZoom);
+      this.camera.shake(9, 0.32);
+      this.renderer.triggerImpactFlash('229, 57, 53', 0.36, 2.2);
+      this.ui.showToast('HOUND HUNT! HIDE UNDER TREES!', 'danger');
+    });
+    this.eventBus.on(EVENTS.HOUND_HUNT_ENDED, () => {
+      if (this.state === GAME_STATES.PLAYING) {
+        this.camera.setZoom(1);
+      }
+      this.ui.showToast('HOUNDS EVADED! +250', 'good');
+    });
+    this.eventBus.on(EVENTS.BAZAAR_RUSH_STARTED, () => {
+      this.audio.playRushFanfare();
+      this.camera.shake(10, 0.35);
+      this.renderer.triggerImpactFlash('255, 167, 38', 0.36, 2.3);
+      this.ui.setRushActive(true);
+      this.ui.showToast('BAZAAR RUSH! 1.5x SCORE & 12x COMBO!', 'rush');
+    });
+    this.eventBus.on(EVENTS.FRUIT_THROWN, () => this.audio.playFruitThrow());
+    this.eventBus.on(EVENTS.FRUIT_HIT_PLAYER, () => {
+      this.audio.playFruitSplat();
+      this.renderer.triggerImpactFlash('255, 112, 67', 0.32, 3.0);
+    });
+    this.eventBus.on(EVENTS.POWERUP_COLLECTED, ({ type }) => {
+      this.audio.playPowerUp();
+      this.renderer.triggerImpactFlash('255, 213, 79', 0.24, 3.2);
+      const msg = type === 'honey' ? 'ROYAL HONEY! FREE DASHES!' : 'NEEM CHARM! QUIET WINGS!';
+      this.ui.showToast(msg, 'good');
+    });
     this.eventBus.on(EVENTS.PLAYER_CAUGHT, () => this.onPlayerCaught());
   }
 
@@ -172,6 +224,15 @@ export class Game {
     });
     this.eventBus.on(EVENTS.DASH_CHARGES_CHANGED, ({ charges, refilled }) => {
       this.ui.updateDashCharges(charges, refilled);
+    });
+    this.eventBus.on(EVENTS.PANIC_METER_UPDATED, ({ meter, max, huntActive }) => {
+      this.ui.updatePanicMeter(meter, max, huntActive, this.player.isHiddenInTree);
+    });
+    this.eventBus.on(EVENTS.DAY_PHASE_CHANGED, ({ phase }) => {
+      this.ui.updateDayPhase(phase);
+      if (phase === 'Night' && this.state === GAME_STATES.PLAYING) {
+        this.ui.showToast('LANTERN NIGHTFALL!', 'night');
+      }
     });
 
     this.ui.bindCallbacks({
@@ -207,10 +268,17 @@ export class Game {
   startNewRun() {
     this.input.clearActionQueues();
     this.market.resetDynamicObjects();
+    this.shopperSystem.setRushMode(false);
+    this.catcherSystem.setRushMode(false);
+    this.scoring.setRushMode(false);
     this.shopperSystem.reset();
     this.catcherSystem.reset();
     this.panicSystem.reset();
     this.nectarSystem.reset();
+    this.dayNightSystem.reset();
+    this.panicMeterSystem.reset();
+    this.fruitVendorSystem.reset();
+    this.powerUpSystem.reset();
     this.effects.reset();
     this.scoring.reset();
     this.player.reset(MARKET_LAYOUT.playerSpawn.x, MARKET_LAYOUT.playerSpawn.y);
@@ -220,12 +288,18 @@ export class Game {
     this.captureTimer = 0;
     this.hitStopTimer = 0;
     this.lastTimerShown = 0;
+    this.bazaarRushTriggered = false;
+    this.activeBuffKey = '';
     this.state = GAME_STATES.PLAYING;
     this.audio.startMusic();
     this.ui.showScreen(GAME_STATES.PLAYING);
     this.syncBestRecords();
     this.ui.updateDashCharges(this.player.dashCharges, false);
     this.ui.updateTimer(0);
+    this.ui.updatePanicMeter(0, GAME_CONFIG.panicThreshold.max, false, false);
+    this.ui.updateDayPhase('Morning');
+    this.ui.updatePowerUp(null);
+    this.ui.setRushActive(false);
   }
 
   pauseGame() {
@@ -346,6 +420,7 @@ export class Game {
       this.player.vx *= 0.25;
       this.player.vy *= 0.25;
     }
+    this.player.updateStealthAndNoise(this.market.trees);
 
     if (this.player.isDashingActive()) {
       this.dashTrailAccum += dt;
@@ -357,6 +432,7 @@ export class Game {
 
     this.audio.setBuzzLevel(this.player.getSpeedRatio(), this.player.state !== BEE_STATES.CAUGHT);
 
+    this.dayNightSystem.update(dt);
     this.market.update(dt);
     this.shopperSystem.update(dt, this.player, this.market, this.collision, this.effects, this.camera);
     this.stingSystem.update(
@@ -368,6 +444,16 @@ export class Game {
     );
     this.panicSystem.update(dt, this.shopperSystem.shoppers, this.effects);
     this.nectarSystem.update(dt, this.player, this.market.flowers, this.collision, this.effects);
+    this.powerUpSystem.update(dt, this.player, this.collision, this.panicMeterSystem, this.effects);
+    this.fruitVendorSystem.update(
+      dt,
+      this.player,
+      this.shopperSystem.shoppers,
+      this.market,
+      this.collision,
+      this.effects,
+      this.camera
+    );
     this.environmentSystem.update(
       this.player,
       this.market,
@@ -377,16 +463,51 @@ export class Game {
       this.camera
     );
     this.catcherSystem.update(dt, this.player, this.market, this.collision, this.effects);
+    this.panicMeterSystem.update(
+      dt,
+      this.player,
+      this.market,
+      this.collision,
+      this.catcherSystem,
+      this.effects,
+      this.camera
+    );
 
     this.scoring.update(dt);
+    if (!this.bazaarRushTriggered && this.scoring.stats.survivalSeconds >= GAME_CONFIG.bazaarRush.triggerSeconds) {
+      this.bazaarRushTriggered = true;
+      this.shopperSystem.setRushMode(true);
+      this.catcherSystem.setRushMode(true);
+      this.scoring.setRushMode(true);
+      this.eventBus.emit(EVENTS.BAZAAR_RUSH_STARTED, {
+        survivalSeconds: this.scoring.stats.survivalSeconds
+      });
+    }
+
     const wholeSeconds = Math.floor(this.scoring.stats.survivalSeconds);
     if (wholeSeconds !== this.lastTimerShown) {
       this.lastTimerShown = wholeSeconds;
       this.ui.updateTimer(wholeSeconds);
     }
 
+    this.syncBuffHUD();
+
     this.effects.update(dt);
     this.camera.update(dt, this.player.x, this.player.y);
+  }
+
+  syncBuffHUD() {
+    let buff = null;
+    if (this.player.honeyBuffTimer > 0) {
+      buff = { type: 'honey', label: 'ROYAL HONEY', seconds: Math.ceil(this.player.honeyBuffTimer) };
+    } else if (this.player.neemBuffTimer > 0) {
+      buff = { type: 'neem', label: 'NEEM CALM', seconds: Math.ceil(this.player.neemBuffTimer) };
+    }
+    const key = buff ? `${buff.type}:${buff.seconds}` : '';
+    if (key !== this.activeBuffKey) {
+      this.activeBuffKey = key;
+      this.ui.updatePowerUp(buff);
+    }
   }
 
   render() {
@@ -398,6 +519,10 @@ export class Game {
       market: this.market,
       shopperSystem: this.shopperSystem,
       catcherSystem: this.catcherSystem,
+      fruitVendorSystem: this.fruitVendorSystem,
+      panicMeterSystem: this.panicMeterSystem,
+      powerUpSystem: this.powerUpSystem,
+      lightingState: this.dayNightSystem.getLightingState(),
       player: this.player,
       effects: this.effects,
       captureProgress
