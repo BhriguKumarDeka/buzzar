@@ -52,6 +52,8 @@ export class Bee {
 
     // V1.1 Stealth, Buzz Noise & Power-up buffs
     this.isHiddenInTree = false;
+    this.hiddenTime = 0;
+    this.exposedTimer = 0;
     this.buzzNoiseRadius = 0;
     this.honeyBuffTimer = 0;
     this.neemBuffTimer = 0;
@@ -77,6 +79,8 @@ export class Bee {
     this.stunTimer = 0;
     this.animTime = 0;
     this.isHiddenInTree = false;
+    this.hiddenTime = 0;
+    this.exposedTimer = 0;
     this.buzzNoiseRadius = 0;
     this.honeyBuffTimer = 0;
     this.neemBuffTimer = 0;
@@ -193,7 +197,11 @@ export class Bee {
     this.eventBus.emit(EVENTS.PLAYER_CAUGHT, { x: this.x, y: this.y });
   }
 
-  updateStealthAndNoise(trees) {
+  updateStealthAndNoise(trees, dt = 0) {
+    if (this.exposedTimer > 0) {
+      this.exposedTimer = Math.max(0, this.exposedTimer - dt);
+    }
+
     const speed = Math.hypot(this.vx, this.vy);
     let underCanopy = false;
     for (let i = 0; i < trees.length; i++) {
@@ -204,15 +212,30 @@ export class Bee {
       }
     }
 
-    // Hiding calmly inside a Banyan tree canopy conceals the bee from dogs & vendors
-    this.isHiddenInTree =
+    const wantsToHide =
       underCanopy &&
       this.state !== BEE_STATES.DASHING &&
       this.state !== BEE_STATES.CAUGHT &&
       speed <= GAME_CONFIG.panicThreshold.beeStealthSpeed;
 
+    if (wantsToHide && this.exposedTimer <= 0) {
+      this.isHiddenInTree = true;
+      this.hiddenTime += dt;
+      if (this.hiddenTime >= GAME_CONFIG.panicThreshold.maxHiddenTime) {
+        this.hiddenTime = 0;
+        this.exposedTimer = GAME_CONFIG.panicThreshold.exposedDuration;
+        this.isHiddenInTree = false;
+        this.eventBus.emit(EVENTS.BEE_EXPOSED, { x: this.x, y: this.y });
+      }
+    } else {
+      this.isHiddenInTree = false;
+      this.hiddenTime = Math.max(0, this.hiddenTime - dt * 1.15);
+    }
+
     if (this.isHiddenInTree) {
       this.buzzNoiseRadius = 0;
+    } else if (this.exposedTimer > 0) {
+      this.buzzNoiseRadius = 290;
     } else if (this.isDashingActive()) {
       this.buzzNoiseRadius = 380;
     } else {
@@ -381,6 +404,14 @@ export class Bee {
       ctx.beginPath();
       ctx.arc(this.x, this.y, 28 + Math.sin(this.animTime * 14) * 3, 0, Math.PI * 2);
       ctx.fill();
+    } else if (this.exposedTimer > 0) {
+      ctx.strokeStyle = 'rgba(255, 65, 54, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 27 + Math.sin(this.animTime * 16) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
     } else if (this.neemBuffTimer > 0) {
       ctx.strokeStyle = 'rgba(129, 199, 132, 0.65)';
       ctx.lineWidth = 2.5;

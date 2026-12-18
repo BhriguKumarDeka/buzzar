@@ -1,5 +1,15 @@
 # Patch Notes
 
+## V1.1.1 — Guide Redesign, Intro Slideshow Fixes & Stealth Timer
+
+### Improvements & Fixes
+- **Tabbed Field Guide & Overflow Fix**: Replaced the cramped scrollable wall with 3 crisp tabbed pages (`HOW TO PLAY`, `THREATS`, `ITEMS & NIGHT`), simplified wording, character sprites, and matched safe wooden frame padding so cards never overlap the frame.
+- **Intro Comic Slideshow Fix**: Pre-mounted all 4 story slides (`opacity` toggle) with keyboard key-repeat guards and button blur handling to eliminate frame glitches when pressing **Prev** or mashing **Next**.
+- **Anti-Camp Tree Stealth Limit**: Hiding calmly under Banyan Trees is now capped at `4.5s` (`HIDE 4s` countdown on HUD). Staying too long triggers **EXPOSED!** (`4.0s`), locks out tree stealth, and sends the nearest Swatter rushing directly at you (`FOUND YOU!`).
+- **Balance & Audio Polish**: Extended the full Day/Night cycle to `210s` (`100s+` Night), set Chai Tapri brew cooldown to `15s`, made Market Hounds faster & lethal on hit with periodic barking, made Phalwala Fruit Vendors and Catchers stingable for points, added a classic alert tune when new Catchers enter, and added a pixel-art bee `favicon.png`.
+
+---
+
 ## V1.1 — Bazaar Threats, Origin Story, Night Lamps & Field Guide
 
 ### New Features

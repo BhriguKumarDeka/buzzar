@@ -40,6 +40,27 @@ export class CatcherAISystem {
     }
   }
 
+  sendSwatterForExposedBee(tx, ty, effects) {
+    if (this.catchers.length === 0) return null;
+    let best = null;
+    let bestScore = Infinity;
+    for (let i = 0; i < this.catchers.length; i++) {
+      const c = this.catchers[i];
+      const dist = Math.hypot(c.x - tx, c.y - ty);
+      // Prefer a Swatter (regular) catcher when similarly close
+      const score = c.archetypeKey === 'regular' ? dist * 0.85 : dist;
+      if (score < bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    if (best) {
+      best.rushTarget(tx, ty, GAME_CONFIG.panicThreshold.exposedDuration + 1.2);
+      effects?.spawnPopup(best.x, best.y - 34, 'FOUND YOU!', '#ff5252', 1.15, 1.1);
+    }
+    return best;
+  }
+
   spawnCatcher(archetypeKey, spawnIdx) {
     const spawns = MARKET_LAYOUT.catcherSpawns;
     const pos = spawns[spawnIdx % spawns.length];

@@ -67,8 +67,8 @@ export class UIManager {
     this.hud.updateDashCharges(charges, refilled);
   }
 
-  updatePanicMeter(panic, max, huntActive, hiddenInTree) {
-    this.hud.updatePanicMeter(panic, max, huntActive, hiddenInTree);
+  updatePanicMeter(panic, max, huntActive, hiddenInTree, hideRemaining = 0, exposed = false) {
+    this.hud.updatePanicMeter(panic, max, huntActive, hiddenInTree, hideRemaining, exposed);
   }
 
   updateDayPhase(phase) {

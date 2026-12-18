@@ -38,14 +38,17 @@ export class Screens {
     this.pauseScreen = document.getElementById('pause-screen');
     this.gameOverScreen = document.getElementById('gameover-screen');
 
-    this.introSlideImg = document.getElementById('intro-slide-img');
+    this.introSlideImgs = Array.from(document.querySelectorAll('#intro-screen .intro-slide-img'));
     this.introSlideTitle = document.getElementById('intro-slide-title');
     this.introSlideCaption = document.getElementById('intro-slide-caption');
     this.introCounter = document.getElementById('intro-slide-counter');
     this.introDots = Array.from(document.querySelectorAll('#intro-dots .intro-dot'));
     this.introPrevBtn = document.getElementById('btn-intro-prev');
     this.introNextBtn = document.getElementById('btn-intro-next');
+    this.guideTabBtns = Array.from(document.querySelectorAll('.guide-tab-btn'));
+    this.guideTabPanes = Array.from(document.querySelectorAll('.guide-tab-pane'));
     this.introIndex = 0;
+    this.lastIntroStepAt = 0;
     this.onIntroComplete = null;
 
     this.menuBestScore = document.getElementById('menu-best-score');
@@ -70,12 +73,29 @@ export class Screens {
     document.getElementById('btn-guide-back')?.addEventListener('click', () => this.closeGuide());
     document.getElementById('btn-story')?.addEventListener('click', () => this.openIntro());
 
-    document.getElementById('btn-intro-skip')?.addEventListener('click', () => this.closeIntro());
-    this.introPrevBtn?.addEventListener('click', () => this.stepIntro(-1));
-    this.introNextBtn?.addEventListener('click', () => this.stepIntro(1));
+    for (const btn of this.guideTabBtns) {
+      btn.addEventListener('click', () => {
+        this.setGuideTab(btn.dataset.tab || 'basics');
+        btn.blur();
+      });
+    }
+
+    document.getElementById('btn-intro-skip')?.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      this.closeIntro();
+    });
+    this.introPrevBtn?.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      this.stepIntro(-1);
+    });
+    this.introNextBtn?.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      this.stepIntro(1);
+    });
 
     window.addEventListener('keydown', (e) => {
       if (this.isIntroOpen()) {
+        if (e.repeat) return;
         if (e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'Space') {
           e.preventDefault();
           this.stepIntro(1);
@@ -100,6 +120,15 @@ export class Screens {
     document.getElementById('btn-go-menu').addEventListener('click', () => onMainMenu?.());
   }
 
+  setGuideTab(tabKey) {
+    for (const btn of this.guideTabBtns) {
+      btn.classList.toggle('is-active', btn.dataset.tab === tabKey);
+    }
+    for (const pane of this.guideTabPanes) {
+      pane.classList.toggle('is-active', pane.dataset.pane === tabKey);
+    }
+  }
+
   isIntroOpen() {
     return Boolean(this.introScreen && !this.introScreen.classList.contains('hidden'));
   }
@@ -114,6 +143,7 @@ export class Screens {
 
   openIntro() {
     this.introIndex = 0;
+    this.lastIntroStepAt = 0;
     this.renderIntroSlide();
     this.menuScreen.classList.add('hidden');
     this.guideScreen?.classList.add('hidden');
@@ -121,6 +151,10 @@ export class Screens {
   }
 
   stepIntro(delta) {
+    const now = performance.now();
+    if (now - this.lastIntroStepAt < 80) return;
+    this.lastIntroStepAt = now;
+
     const next = this.introIndex + delta;
     if (next < 0) return;
     if (next >= INTRO_SLIDES.length) {
@@ -140,7 +174,9 @@ export class Screens {
   renderIntroSlide() {
     const slide = INTRO_SLIDES[this.introIndex];
     if (!slide) return;
-    if (this.introSlideImg) this.introSlideImg.src = slide.img;
+    this.introSlideImgs.forEach((img, idx) => {
+      img.classList.toggle('is-active', idx === this.introIndex);
+    });
     if (this.introSlideTitle) this.introSlideTitle.textContent = slide.title;
     if (this.introSlideCaption) this.introSlideCaption.textContent = slide.caption;
     if (this.introCounter) {
@@ -159,6 +195,7 @@ export class Screens {
   }
 
   openGuide() {
+    this.setGuideTab('basics');
     this.menuScreen.classList.add('hidden');
     this.introScreen?.classList.add('hidden');
     this.guideScreen?.classList.remove('hidden');

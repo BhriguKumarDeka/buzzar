@@ -70,14 +70,16 @@ export class HUD {
     }
   }
 
-  updatePanicMeter(panic, max = 100, huntActive = false, hiddenInTree = false) {
+  updatePanicMeter(panic, max = 100, huntActive = false, hiddenInTree = false, hideRemaining = 0, exposed = false) {
     const pct = Math.max(0, Math.min(100, (panic / Math.max(1, max)) * 100));
     this.panicBarEl.style.width = `${pct.toFixed(1)}%`;
-    this.panicBox.classList.toggle('hunt-active', Boolean(huntActive));
+    this.panicBox.classList.toggle('hunt-active', Boolean(huntActive || exposed));
     this.panicBox.classList.toggle('is-hidden-tree', Boolean(hiddenInTree));
 
-    if (hiddenInTree) {
-      this.panicValueEl.textContent = huntActive ? 'HIDDEN' : 'CALM';
+    if (exposed) {
+      this.panicValueEl.textContent = 'EXPOSED!';
+    } else if (hiddenInTree) {
+      this.panicValueEl.textContent = `HIDE ${Math.max(1, Math.ceil(hideRemaining))}s`;
     } else if (huntActive) {
       this.panicValueEl.textContent = 'HUNT!';
     } else {

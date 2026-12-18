@@ -186,6 +186,15 @@ export class Game {
       this.ui.showToast('NEW NETTER ENTERED!', 'danger');
     });
     this.eventBus.on(EVENTS.DOG_BARK, () => this.audio.playDogBark());
+    this.eventBus.on(EVENTS.BEE_EXPOSED, ({ x, y }) => {
+      this.audio.playNewCatcherTune();
+      this.renderer.triggerImpactFlash('255, 65, 54', 0.36, 2.4);
+      this.camera.shake(9, 0.25);
+      this.effects.spawnRing(x, y, 16, 130, '#ff5252', 4, 0.45);
+      this.effects.spawnPopup(x, y - 34, 'EXPOSED!', '#ff5252', 1.3, 1.1);
+      this.ui.showToast('TREE RUSTLED! SWATTER INCOMING!', 'danger');
+      this.catcherSystem.sendSwatterForExposedBee(x, y, this.effects);
+    });
     this.eventBus.on(EVENTS.CATCHER_WINDUP, () => {
       this.renderer.triggerImpactFlash('255, 82, 82', 0.22, 3.8);
     });
@@ -249,7 +258,15 @@ export class Game {
       this.ui.updateDashCharges(charges, refilled);
     });
     this.eventBus.on(EVENTS.PANIC_METER_UPDATED, ({ meter, max, huntActive }) => {
-      this.ui.updatePanicMeter(meter, max, huntActive, this.player.isHiddenInTree);
+      const hideRemaining = Math.max(0, GAME_CONFIG.panicThreshold.maxHiddenTime - this.player.hiddenTime);
+      this.ui.updatePanicMeter(
+        meter,
+        max,
+        huntActive,
+        this.player.isHiddenInTree,
+        hideRemaining,
+        this.player.exposedTimer > 0
+      );
     });
     this.eventBus.on(EVENTS.DAY_PHASE_CHANGED, ({ phase }) => {
       this.ui.updateDayPhase(phase);
@@ -447,7 +464,7 @@ export class Game {
       this.player.vx *= 0.25;
       this.player.vy *= 0.25;
     }
-    this.player.updateStealthAndNoise(this.market.trees);
+    this.player.updateStealthAndNoise(this.market.trees, dt);
 
     if (this.player.isDashingActive()) {
       this.dashTrailAccum += dt;

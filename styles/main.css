@@ -1002,9 +1002,10 @@ img,
 
 /* ==================== INTRO COMIC SLIDESHOW ==================== */
 .intro-frame {
-  width: min(760px, 95vw);
+  width: min(740px, 94vw);
   margin-top: 22px;
-  max-height: calc(100vh - 60px);
+  padding: clamp(46px, 6.6vh, 60px) clamp(52px, 7.6%, 68px) clamp(40px, 5.6vh, 52px);
+  max-height: calc(100vh - 54px);
   display: flex;
   flex-direction: column;
 }
@@ -1019,26 +1020,35 @@ img,
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 46vh;
+  max-height: 44vh;
   background: #1e120a;
   border: 3px solid var(--ink);
   border-radius: 10px;
   overflow: hidden;
-  display: grid;
-  place-items: center;
 }
 
 .intro-slide-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   image-rendering: pixelated;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.intro-slide-img.is-active {
+  opacity: 1;
+  z-index: 2;
 }
 
 .intro-counter-pill {
   position: absolute;
   top: 8px;
   right: 10px;
+  z-index: 4;
   background: rgba(30, 18, 10, 0.85);
   color: #ffd54f;
   border: 2px solid #ffd54f;
@@ -1055,6 +1065,7 @@ img,
   border-radius: 10px;
   padding: 9px 13px;
   text-align: left;
+  min-height: 66px;
 }
 
 .intro-caption-box h2 {
@@ -1109,11 +1120,12 @@ img,
   padding: 8px 14px;
 }
 
-/* ==================== FIXED FIELD GUIDE WITH SPRITES ==================== */
+/* ==================== TABBED FIELD GUIDE WITH SAFE PADDING ==================== */
 .guide-frame {
-  width: min(830px, 95vw);
-  max-height: calc(100vh - 70px);
-  margin-top: 24px;
+  width: min(760px, 94vw);
+  margin-top: 22px;
+  padding: clamp(50px, 7.2vh, 64px) clamp(56px, 8.2%, 72px) clamp(44px, 6.2vh, 54px);
+  max-height: calc(100vh - 54px);
   display: flex;
   flex-direction: column;
 }
@@ -1121,31 +1133,73 @@ img,
 .guide-panel {
   flex: 1;
   min-height: 0;
-  max-height: calc(100vh - 144px);
+  gap: 10px;
 }
 
-.guide-scroll {
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.guide-tab-btn {
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  background: #ead4b0;
+  color: var(--muted-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 8px 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.08s ease;
+}
+
+.guide-tab-btn:hover {
+  background: #f5e2c0;
+}
+
+.guide-tab-btn.is-active {
+  background: #ffd257;
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.guide-tab-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-right: 6px;
-  margin-top: 4px;
   scrollbar-width: thin;
   scrollbar-color: #9e6b35 #f4e2c2;
 }
 
-.guide-obj-row {
+.guide-tab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-tab-pane.is-active {
+  display: flex;
+}
+
+.guide-hero-card {
+  background: rgba(155, 108, 56, 0.14);
+  border: 2px solid var(--parchment-edge);
+  border-radius: 12px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   gap: 12px;
+  text-align: left;
 }
 
 .guide-hero-sprite {
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
   image-rendering: pixelated;
   background: #fdf4e1;
@@ -1154,52 +1208,7 @@ img,
   padding: 3px;
 }
 
-.threat-item.sprite-item {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-}
-
-.guide-sprite {
-  width: 46px;
-  height: 46px;
-  flex-shrink: 0;
-  image-rendering: pixelated;
-  background: rgba(255, 248, 225, 0.72);
-  border: 2px solid var(--parchment-edge);
-  border-radius: 8px;
-  padding: 2px;
-}
-
-.threat-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.guide-card {
-  background: rgba(155, 108, 56, 0.14);
-  border: 2px solid var(--parchment-edge);
-  border-radius: 12px;
-  padding: 10px 12px;
-  text-align: left;
-}
-
-.guide-card h2 {
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-
-.guide-card p {
-  font-size: 13px;
-  line-height: 1.42;
-  color: var(--muted-ink);
-  font-weight: 600;
-}
-
-.guide-threat-grid {
+.guide-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
@@ -1213,14 +1222,38 @@ img,
   display: flex;
   flex-direction: column;
   gap: 3px;
+  text-align: left;
 }
 
-.threat-item strong {
+.threat-item.sprite-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-sprite {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background: rgba(255, 248, 225, 0.78);
+  border: 2px solid var(--parchment-edge);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.threat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.threat-text strong {
   font-size: 12.5px;
   color: var(--ink);
 }
 
-.threat-item span {
+.threat-text span {
   font-size: 12px;
   line-height: 1.32;
   color: var(--muted-ink);
@@ -1262,8 +1295,17 @@ img,
 }
 
 @media (max-width: 720px) {
-  .guide-threat-grid {
+  .guide-grid-2 {
     grid-template-columns: 1fr;
+  }
+
+  .guide-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-frame,
+  .intro-frame {
+    padding: 46px 34px 40px;
   }
 
   .menu-actions-row,

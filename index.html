@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Buzzar: A Buzzing Bazaar</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -226,7 +227,10 @@
             </div>
 
             <div class="intro-comic-stage">
-              <img id="intro-slide-img" src="./assets/story/slide_1.jpg" alt="Buzzar Origin Story" class="intro-slide-img" />
+              <img src="./assets/story/slide_1.jpg" alt="Meet Aarav" class="intro-slide-img is-active" data-slide="0" />
+              <img src="./assets/story/slide_2.jpg" alt="Catchers Invade the Bazaar" class="intro-slide-img" data-slide="1" />
+              <img src="./assets/story/slide_3.jpg" alt="The Buzzar Bee Prototype" class="intro-slide-img" data-slide="2" />
+              <img src="./assets/story/slide_4.jpg" alt="Ready to Cause Chaos" class="intro-slide-img" data-slide="3" />
               <span id="intro-slide-counter" class="intro-counter-pill">1 / 4</span>
             </div>
 
@@ -252,7 +256,7 @@
         </div>
       </div>
 
-      <!-- Field Guide Overlay (Main Menu) -->
+      <!-- Field Guide Overlay (Tabbed Layout, Simple Language, Fits Frame Cleanly) -->
       <div id="guide-screen" class="overlay-screen menu-backdrop hidden">
         <div class="wood-frame guide-frame">
           <div class="parchment-panel guide-panel">
@@ -260,102 +264,122 @@
               <span class="ribbon-title">FIELD GUIDE</span>
             </div>
 
-            <div class="guide-scroll">
-              <section class="guide-card objective-card">
-                <div class="guide-obj-row">
+            <div class="guide-tabs" role="tablist" aria-label="Guide Sections">
+              <button type="button" class="guide-tab-btn is-active" data-tab="basics">HOW TO PLAY</button>
+              <button type="button" class="guide-tab-btn" data-tab="threats">THREATS</button>
+              <button type="button" class="guide-tab-btn" data-tab="items">ITEMS &amp; NIGHT</button>
+            </div>
+
+            <div class="guide-tab-body">
+              <!-- Tab 1: Basics & Controls -->
+              <div class="guide-tab-pane is-active" data-pane="basics">
+                <div class="guide-hero-card">
                   <img src="./assets/guide/bee.png" alt="Buzzar Bee" class="guide-hero-sprite" />
-                  <div>
-                    <h2>OBJECTIVE &amp; HERO</h2>
-                    <p>
-                      Pilot Aarav's <strong>Buzzar Bee</strong>! Fly through shoppers to auto-sting them,
-                      dash with <strong>SPACE</strong> through crowds, refill 3 dashes at <strong>Kyari</strong> flower beds,
-                      spill the <strong>Chai Tapri</strong>, and keep real bees safe without getting netted!
-                    </p>
+                  <div class="threat-text">
+                    <strong>Your Goal</strong>
+                    <span>Buzz around the market, bump people to sting them, start big panics, and survive as long as you can!</span>
                   </div>
                 </div>
-              </section>
 
-              <section class="guide-card">
-                <h2>BAZAAR CROWD &amp; THREATS</h2>
-                <div class="guide-threat-grid">
+                <div class="guide-grid-2">
                   <div class="threat-item sprite-item">
-                    <img src="./assets/guide/shopper_regular.png" alt="Shoppers" class="guide-sprite" />
+                    <img src="./assets/guide/shopper_regular.png" alt="Shopper" class="guide-sprite" />
                     <div class="threat-text">
-                      <strong>Bazaar Shoppers</strong>
-                      <span>Stinging sparks chain-reaction panics. Heavy, Bag Lady &amp; fast Sprinter shoppers flee across the lanes!</span>
+                      <strong>Move &amp; Sting (WASD / Arrows)</strong>
+                      <span>Fly into anyone to sting them and make nearby shoppers panic.</span>
                     </div>
                   </div>
                   <div class="threat-item sprite-item">
-                    <img src="./assets/guide/dadaji.png" alt="Dadaji" class="guide-sprite" />
+                    <img src="./assets/guide/shopper_sprinter.png" alt="Dash Crowds" class="guide-sprite" />
                     <div class="threat-text">
-                      <strong>Dadaji (Newspaper)</strong>
-                      <span>Slow elder carrying a rolled newspaper. Sting him and he swats back, stunning you briefly!</span>
-                    </div>
-                  </div>
-                  <div class="threat-item sprite-item">
-                    <img src="./assets/guide/catcher_regular.png" alt="Bee Catchers" class="guide-sprite" />
-                    <div class="threat-text">
-                      <strong>Swatters &amp; Inspectors</strong>
-                      <span>Patrol lanes &amp; telegraph net swipes with red rings. Sting them cleanly for bold points!</span>
-                    </div>
-                  </div>
-                  <div class="threat-item sprite-item">
-                    <img src="./assets/guide/vendor.png" alt="Phalwala" class="guide-sprite" />
-                    <div class="threat-text">
-                      <strong>Phalwala (Fruit Cart)</strong>
-                      <span>Sting him for bonus points, or trigger panic nearby &mdash; he furiously flings mangoes &amp; pomegranates!</span>
-                    </div>
-                  </div>
-                  <div class="threat-item sprite-item danger-item">
-                    <img src="./assets/guide/dog.png" alt="Market Hound" class="guide-sprite" />
-                    <div class="threat-text">
-                      <strong>100% Panic: Market Hounds</strong>
-                      <span>Faster than normal flight &amp; <strong>end the run on hit</strong>! Hounds hunt your buzz at <strong>1.38x</strong> zoom.</span>
-                    </div>
-                  </div>
-                  <div class="threat-item sprite-item good-item">
-                    <img src="./assets/guide/banyan_tree.png" alt="Banyan Tree" class="guide-sprite" />
-                    <div class="threat-text">
-                      <strong>Banyan Tree Stealth</strong>
-                      <span>Hover slowly under a green canopy (<strong>HIDDEN</strong>) to silence wings and drain Panic cleanly!</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section class="guide-card">
-                <h2>POWER-UPS, NIGHT LAMPS &amp; RUSH</h2>
-                <div class="guide-threat-grid">
-                  <div class="threat-item sprite-item good-item">
-                    <img src="./assets/guide/powerup_honey.png" alt="Royal Honey" class="guide-sprite" />
-                    <div class="threat-text">
-                      <strong>Royal Honey Drop</strong>
-                      <span>Grants faster flight and unlimited free Sting Dashes for <strong>5.5s</strong>.</span>
-                    </div>
-                  </div>
-                  <div class="threat-item sprite-item good-item">
-                    <img src="./assets/guide/powerup_neem.png" alt="Neem Charm" class="guide-sprite" />
-                    <div class="threat-text">
-                      <strong>Neem Leaf Charm</strong>
-                      <span>Cools Panic by <strong>-35%</strong> right away and silences wing buzz for <strong>6.5s</strong>.</span>
+                      <strong>Sting Dash (SPACE)</strong>
+                      <span>Zoom through crowds to hit many people at once for big combos.</span>
                     </div>
                   </div>
                   <div class="threat-item sprite-item">
                     <img src="./assets/guide/tea_stall.png" alt="Chai Tapri" class="guide-sprite" />
                     <div class="threat-text">
                       <strong>Chai Tapri (15s Brew)</strong>
-                      <span>Bump the kettle every 15s to spill a scalding chai puddle that trips Catchers and panicking shoppers!</span>
+                      <span>Hit the tea stall to spill hot chai and trip chasing enemies.</span>
                     </div>
                   </div>
-                  <div class="threat-item sprite-item rush-item">
-                    <img src="./assets/guide/street_lamp.png" alt="Street Lamp" class="guide-sprite" />
+                  <div class="threat-item sprite-item good-item">
+                    <img src="./assets/guide/powerup_honey.png" alt="Flowers & Nectar" class="guide-sprite" />
                     <div class="threat-text">
-                      <strong>Dark Night &amp; Rush (01:30)</strong>
-                      <span>Dusk plunges the bazaar into dark alleys lit by street lamps. At <strong>90s</strong>: 6 catchers, <strong>12x</strong> Chaos &amp; <strong>1.5x</strong> points!</span>
+                      <strong>Flower Beds (Kyari)</strong>
+                      <span>Fly over blooming flower beds to refill all 3 dash charges.</span>
                     </div>
                   </div>
                 </div>
-              </section>
+              </div>
+
+              <!-- Tab 2: Threats -->
+              <div class="guide-tab-pane" data-pane="threats">
+                <div class="guide-grid-2">
+                  <div class="threat-item sprite-item">
+                    <img src="./assets/guide/catcher_regular.png" alt="Catchers" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Net Catchers</strong>
+                      <span>Red rings warn before they swing. Hit them from behind for bonus points!</span>
+                    </div>
+                  </div>
+                  <div class="threat-item sprite-item">
+                    <img src="./assets/guide/dadaji.png" alt="Dadaji" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Dadaji</strong>
+                      <span>Walks slowly with a newspaper. Sting him and he swats back!</span>
+                    </div>
+                  </div>
+                  <div class="threat-item sprite-item">
+                    <img src="./assets/guide/vendor.png" alt="Fruit Vendor" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Fruit Vendor</strong>
+                      <span>Throws mangoes &amp; oranges when panicked. Hit him for points too!</span>
+                    </div>
+                  </div>
+                  <div class="threat-item sprite-item danger-item">
+                    <img src="./assets/guide/dog.png" alt="Market Hounds" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Market Hounds (100% Panic)</strong>
+                      <span>Fast dogs that <strong>end the game</strong> if they bite you! Follow your wing sound.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: Items, Stealth & Night -->
+              <div class="guide-tab-pane" data-pane="items">
+                <div class="guide-grid-2">
+                  <div class="threat-item sprite-item good-item">
+                    <img src="./assets/guide/banyan_tree.png" alt="Banyan Tree" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Hide Under Trees (Max 4.5s)</strong>
+                      <span>Slow down under trees to cool Panic. Stay too long and a Swatter rushes straight at you!</span>
+                    </div>
+                  </div>
+                  <div class="threat-item sprite-item good-item">
+                    <img src="./assets/guide/powerup_neem.png" alt="Neem Charm" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Honey &amp; Neem Charms</strong>
+                      <span>Honey gives free dashes + speed. Neem drops Panic by 35% &amp; quiets wings.</span>
+                    </div>
+                  </div>
+                  <div class="threat-item sprite-item">
+                    <img src="./assets/guide/street_lamp.png" alt="Night Lamps" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Dark Nights &amp; Lamps</strong>
+                      <span>Nights get dark fast! Stick near lit street lamps so you can see traps coming.</span>
+                    </div>
+                  </div>
+                  <div class="threat-item sprite-item rush-item">
+                    <img src="./assets/guide/catcher_advanced.png" alt="Bazaar Rush" class="guide-sprite" />
+                    <div class="threat-text">
+                      <strong>Bazaar Rush (01:30)</strong>
+                      <span>Survive 90s for packed crowds, 6 catchers, 12x max Chaos &amp; 1.5x points!</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="guide-footer">

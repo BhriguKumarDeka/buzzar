@@ -31,6 +31,7 @@ export class BeeCatcher {
     this.stateTimer = 0;
     this.slipTimer = 0;
     this.stingCooldownTimer = 0;
+    this.forcedChaseTimer = 0;
     this.swipeHitEvaluated = false;
 
     this.patrolTarget = { x, y };
@@ -65,6 +66,17 @@ export class BeeCatcher {
     return true;
   }
 
+  rushTarget(tx, ty, duration = 4.5) {
+    this.forcedChaseTimer = duration;
+    this.patrolTarget.x = tx;
+    this.patrolTarget.y = ty;
+    if (this.state !== CATCHER_STATES.SWIPE && this.state !== CATCHER_STATES.WINDUP) {
+      this.state = CATCHER_STATES.CHASE;
+      this.slipTimer = 0;
+      this.stateTimer = 0;
+    }
+  }
+
   stingReaction(beeX, beeY) {
     if (this.stingCooldownTimer > 0 || this.state === CATCHER_STATES.SWIPE) return false;
     this.stingCooldownTimer = 1.35;
@@ -88,6 +100,9 @@ export class BeeCatcher {
     this.animTime += dt;
     if (this.stingCooldownTimer > 0) {
       this.stingCooldownTimer = Math.max(0, this.stingCooldownTimer - dt);
+    }
+    if (this.forcedChaseTimer > 0) {
+      this.forcedChaseTimer = Math.max(0, this.forcedChaseTimer - dt);
     }
 
     if (this.slipTimer > 0) {
@@ -134,7 +149,7 @@ export class BeeCatcher {
         this.state = CATCHER_STATES.CHASE;
       }
     } else if (this.state === CATCHER_STATES.CHASE) {
-      if (!playerTargetable || distToPlayer > this.cfg.loseInterestRadius) {
+      if (!playerTargetable || (distToPlayer > this.cfg.loseInterestRadius && this.forcedChaseTimer <= 0)) {
         this.state = CATCHER_STATES.PATROL;
         this.pickPatrolTarget();
         return;
@@ -162,7 +177,8 @@ export class BeeCatcher {
       const tdx = targetX - this.x;
       const tdy = targetY - this.y;
       const tdist = Math.hypot(tdx, tdy) || 1;
-      this.steerToward(tdx, tdy, tdist, this.cfg.chaseSpeed, obstacles, dt);
+      const speedMult = this.forcedChaseTimer > 0 ? 1.18 : 1;
+      this.steerToward(tdx, tdy, tdist, this.cfg.chaseSpeed * speedMult, obstacles, dt);
     } else if (this.state === CATCHER_STATES.WINDUP) {
       this.stateTimer -= dt;
       this.vx *= Math.exp(-10 * dt);

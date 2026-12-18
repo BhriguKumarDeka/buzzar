@@ -17,6 +17,7 @@ export class PanicMeterSystem {
     this.dogs = [];
     this.nextDogId = 1;
     this.wasHidden = false;
+    this.wasExposed = false;
 
     this.eventBus.on(EVENTS.SHOPPER_STUNG, () => {
       if (!this.huntActive) {
@@ -103,6 +104,8 @@ export class PanicMeterSystem {
 
   update(dt, player, market, collisionSystem, catcherSystem, effects, camera) {
     const isStealth = player.isHiddenInTree || Math.hypot(player.vx, player.vy) <= GAME_CONFIG.panicThreshold.beeStealthSpeed;
+    const isHidden = Boolean(player.isHiddenInTree);
+    const isExposed = player.exposedTimer > 0;
 
     if (this.huntActive) {
       this.huntTimer -= dt;
@@ -119,10 +122,11 @@ export class PanicMeterSystem {
       const passive = GAME_CONFIG.panicThreshold.passiveDecay * (isStealth ? 1.5 : 0.75);
       this.meter = Math.max(0, this.meter - passive * dt);
       this.emitUpdate();
-    } else if (Boolean(player.isHiddenInTree) !== this.wasHidden) {
+    } else if (isHidden || isExposed || isHidden !== this.wasHidden || isExposed !== this.wasExposed) {
       this.emitUpdate();
     }
-    this.wasHidden = Boolean(player.isHiddenInTree);
+    this.wasHidden = isHidden;
+    this.wasExposed = isExposed;
 
     for (let i = this.dogs.length - 1; i >= 0; i--) {
       const dog = this.dogs[i];
